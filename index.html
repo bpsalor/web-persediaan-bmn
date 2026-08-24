@@ -47,9 +47,9 @@
   <!-- ================= APLIKASI UTAMA ================= -->
   <div id="mainApp" class="hidden flex h-screen w-full">
     
-    <!-- Sidebar Modular -->
+    <!-- Sidebar Dropdown Navigasi -->
     <aside class="w-72 bg-slate-900 text-white flex flex-col justify-between shadow-xl flex-shrink-0">
-      <div class="overflow-y-auto">
+      <div class="overflow-y-auto custom-scrollbar">
         <div class="p-4 border-b border-slate-800 flex items-center gap-3">
           <div class="p-2 bg-blue-600 rounded-lg text-white font-bold"><i class="fa-solid fa-boxes-stacked"></i></div>
           <div>
@@ -58,86 +58,112 @@
           </div>
         </div>
         
-        <nav class="p-3 space-y-1 text-xs">
-          <button onclick="switchTab('tab-dashboard', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-blue-600 text-white text-left font-medium transition">
-            <i class="fa-solid fa-chart-pie w-4"></i> Dashboard Ringkasan
-          </button>
-          <button onclick="switchTab('tab-katalog', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
-            <i class="fa-solid fa-table-list w-4"></i> Master Katalog & Upload Excel
+        <nav class="p-3 space-y-1.5 text-xs">
+          <!-- 1. Menu Dashboard -->
+          <button onclick="switchTab('tab-dashboard', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-blue-600 text-white text-left font-medium transition">
+            <i class="fa-solid fa-chart-pie w-4"></i> Dashboard
           </button>
 
-          <!-- Group Menu: Perolehan -->
-          <div class="pt-2 pb-1">
-            <p class="px-3 text-[10px] font-bold text-amber-400 uppercase tracking-wider">Modul Perolehan</p>
-          </div>
-          <button onclick="openFormDokumen('Pembelian')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-bag-shopping w-4 text-slate-400"></i> Pembelian (Kwitansi)
-          </button>
-          <button onclick="openFormDokumen('Transfer Masuk')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-right-to-bracket w-4 text-slate-400"></i> Transfer Masuk
-          </button>
-          <button onclick="openFormDokumen('Reklasifikasi Masuk')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-arrows-rotate w-4 text-slate-400"></i> Reklasifikasi Masuk
-          </button>
-          <button onclick="openFormDokumen('Perolehan Lainnya')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-circle-plus w-4 text-slate-400"></i> SK Perolehan Lainnya
-          </button>
-          <button onclick="openFormDokumen('Koreksi Masuk Nilai')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-calculator w-4 text-slate-400"></i> Koreksi Masuk Nilai
-          </button>
-          <button onclick="openFormDokumen('Koreksi Masuk Jumlah')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-pen-to-square w-4 text-slate-400"></i> Koreksi Masuk Jumlah
-          </button>
-          <button onclick="openFormDokumen('Saldo Awal')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-file-invoice w-4 text-slate-400"></i> SK Saldo Awal
-          </button>
+          <!-- 2. Menu Induk: Pengelolaan Barang Persediaan (Dropdown) -->
+          <div>
+            <button type="button" onclick="toggleDropdown('menuPersediaan', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-packing w-4 text-amber-400"></i> Barang Persediaan</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            </button>
+            <div id="menuPersediaan" class="hidden pl-4 pr-1 py-1 space-y-1 bg-slate-950/40 rounded-lg mt-1 border-l-2 border-amber-500/40">
+              <button onclick="switchTab('tab-katalog', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-table-list w-3.5 text-slate-400"></i> Katalog & Upload Excel
+              </button>
 
-          <!-- Group Menu: Pengeluaran -->
-          <div class="pt-2 pb-1">
-            <p class="px-3 text-[10px] font-bold text-orange-400 uppercase tracking-wider">Modul Pengeluaran</p>
-          </div>
-          <button onclick="openFormDokumen('Pemakaian')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-box w-4 text-slate-400"></i> Pemakaian
-          </button>
-          <button onclick="openFormDokumen('Transfer Keluar')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-arrow-right-from-bracket w-4 text-slate-400"></i> Transfer Keluar
-          </button>
-          <button onclick="openFormDokumen('Reklasifikasi Keluar')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-arrow-right-arrow-left w-4 text-slate-400"></i> SK Reklasifikasi Keluar
-          </button>
-          <button onclick="openFormDokumen('Usang/Rusak')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-triangle-exclamation w-4 text-slate-400"></i> SK Usang / Rusak
-          </button>
-          <button onclick="openFormDokumen('Penghapusan Usang/Rusak')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-trash-can w-4 text-slate-400"></i> Penghapusan Barang
-          </button>
-          <button onclick="openFormDokumen('Koreksi Keluar Nilai')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-calculator w-4 text-slate-400"></i> Koreksi Keluar Nilai
-          </button>
-          <button onclick="openFormDokumen('Koreksi Keluar Jumlah')" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-pen-to-square w-4 text-slate-400"></i> Koreksi Keluar Jumlah
-          </button>
+              <p class="px-2.5 pt-2 text-[9px] font-bold text-amber-400 uppercase tracking-wider">Perolehan</p>
+              <button onclick="openFormDokumen('Pembelian')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-bag-shopping w-3.5 text-slate-400"></i> Pembelian (Kwitansi)
+              </button>
+              <button onclick="openFormDokumen('Transfer Masuk')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-right-to-bracket w-3.5 text-slate-400"></i> Transfer Masuk
+              </button>
+              <button onclick="openFormDokumen('Reklasifikasi Masuk')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-arrows-rotate w-3.5 text-slate-400"></i> Reklasifikasi Masuk
+              </button>
+              <button onclick="openFormDokumen('Perolehan Lainnya')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-circle-plus w-3.5 text-slate-400"></i> SK Perolehan Lainnya
+              </button>
+              <button onclick="openFormDokumen('Koreksi Masuk Nilai')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-calculator w-3.5 text-slate-400"></i> Koreksi Masuk Nilai
+              </button>
+              <button onclick="openFormDokumen('Koreksi Masuk Jumlah')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-pen-to-square w-3.5 text-slate-400"></i> Koreksi Masuk Jumlah
+              </button>
+              <button onclick="openFormDokumen('Saldo Awal')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-file-invoice w-3.5 text-slate-400"></i> SK Saldo Awal
+              </button>
 
-          <!-- Group Menu: Pelaporan & Layanan -->
-          <div class="pt-2 pb-1">
-            <p class="px-3 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Pelaporan & Layanan</p>
+              <p class="px-2.5 pt-2 text-[9px] font-bold text-orange-400 uppercase tracking-wider">Pengeluaran</p>
+              <button onclick="openFormDokumen('Pemakaian')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-box w-3.5 text-slate-400"></i> Pemakaian
+              </button>
+              <button onclick="openFormDokumen('Transfer Keluar')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-arrow-right-from-bracket w-3.5 text-slate-400"></i> Transfer Keluar
+              </button>
+              <button onclick="openFormDokumen('Reklasifikasi Keluar')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-arrow-right-arrow-left w-3.5 text-slate-400"></i> SK Reklasifikasi Keluar
+              </button>
+              <button onclick="openFormDokumen('Usang/Rusak')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-triangle-exclamation w-3.5 text-slate-400"></i> SK Usang / Rusak
+              </button>
+              <button onclick="openFormDokumen('Penghapusan Usang/Rusak')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-trash-can w-3.5 text-slate-400"></i> Penghapusan Barang
+              </button>
+              <button onclick="openFormDokumen('Koreksi Keluar Nilai')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-calculator w-3.5 text-slate-400"></i> Koreksi Keluar Nilai
+              </button>
+              <button onclick="openFormDokumen('Koreksi Keluar Jumlah')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-pen-to-square w-3.5 text-slate-400"></i> Koreksi Keluar Jumlah
+              </button>
+
+              <p class="px-2.5 pt-2 text-[9px] font-bold text-emerald-400 uppercase tracking-wider">Pelaporan & Layanan</p>
+              <button onclick="switchTab('tab-opname', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-clipboard-check w-3.5 text-slate-400"></i> Opname Fisik
+              </button>
+              <button onclick="switchTab('tab-kartu', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-address-card w-3.5 text-slate-400"></i> Kartu Persediaan (ATK/ARK)
+              </button>
+              <button onclick="switchTab('tab-permintaan', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-file-signature w-3.5 text-slate-400"></i> Surat Permintaan Barang
+              </button>
+            </div>
           </div>
-          <button onclick="switchTab('tab-opname', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-clipboard-check w-4 text-slate-400"></i> Opname Fisik
+
+          <!-- 3. Menu Induk: Aset Tetap / BMN (Dropdown) -->
+          <div>
+            <button type="button" onclick="toggleDropdown('menuBMN', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
+              <span class="flex items-center gap-2.5"><i class="fa-solid fa-landmark w-4 text-cyan-400"></i> Aset Tetap (BMN)</span>
+              <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            </button>
+            <div id="menuBMN" class="hidden pl-4 pr-1 py-1 space-y-1 bg-slate-950/40 rounded-lg mt-1 border-l-2 border-cyan-500/40">
+              <button onclick="switchTab('tab-bmn', this, 'semua')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-folder-open w-3.5 text-slate-400"></i> Semua Arsip Dokumen BMN
+              </button>
+              <button onclick="switchTab('tab-bmn', this, 'BAST')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-file-contract w-3.5 text-slate-400"></i> BAST Aset & Hibah
+              </button>
+              <button onclick="switchTab('tab-bmn', this, 'SK')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-stamp w-3.5 text-slate-400"></i> SK Penetapan Status (PSP)
+              </button>
+              <button onclick="switchTab('tab-bmn', this, 'Sertifikat')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-certificate w-3.5 text-slate-400"></i> Sertifikat Tanah & Gedung
+              </button>
+              <button onclick="switchTab('tab-bmn', this, 'DBR')" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
+                <i class="fa-solid fa-door-open w-3.5 text-slate-400"></i> DBR (Daftar Barang Ruangan)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Menu Tambahan -->
+          <button onclick="switchTab('tab-riwayat', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
+            <i class="fa-solid fa-clock-rotate-left w-4"></i> Riwayat & Cetak Ulang
           </button>
-          <button onclick="switchTab('tab-kartu', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-address-card w-4 text-slate-400"></i> Kartu Persediaan (ATK/ARK)
-          </button>
-          <button onclick="switchTab('tab-permintaan', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-file-signature w-4 text-slate-400"></i> Surat Permintaan Barang
-          </button>
-          <button onclick="switchTab('tab-bmn', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-landmark w-4 text-slate-400"></i> Arsip BMN (BAST/SK/DBR)
-          </button>
-          <button onclick="switchTab('tab-riwayat', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
-            <i class="fa-solid fa-clock-rotate-left w-4 text-slate-400"></i> Riwayat & Cetak Dokumen
-          </button>
-          <button id="navAdminBtn" onclick="switchTab('tab-admin', this)" class="nav-item hidden w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition">
+          <button id="navAdminBtn" onclick="switchTab('tab-admin', this)" class="nav-item hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
             <i class="fa-solid fa-users-gear w-4 text-purple-400"></i> Manajemen Akun
           </button>
         </nav>
@@ -171,27 +197,27 @@
         <section id="tab-dashboard" class="content-panel block space-y-6">
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Katalog Barang</p>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Katalog Persediaan</p>
               <h3 id="statBarang" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
             </div>
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Total Dokumen Dibuat</p>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Dokumen Persediaan</p>
               <h3 id="statDokumen" class="text-2xl font-bold text-blue-600 mt-1">0</h3>
             </div>
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Dokumen BMN</p>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Arsip Aset BMN</p>
               <h3 id="statBMN" class="text-2xl font-bold text-slate-800 mt-1">0</h3>
             </div>
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <p class="text-[11px] font-bold text-slate-500 uppercase">Status Sistem</p>
+              <p class="text-[11px] font-bold text-slate-500 uppercase">Status Portal</p>
               <h3 class="text-2xl font-bold text-emerald-600 mt-1">Aktif</h3>
             </div>
           </div>
 
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h4 class="font-bold text-slate-800 mb-2">Petunjuk Alur Pengelolaan Persediaan & BMN</h4>
+            <h4 class="font-bold text-slate-800 mb-2">Petunjuk Navigasi Menu</h4>
             <p class="text-xs text-slate-600 leading-relaxed">
-              Silakan pilih menu transaksi sesuai modul perolehan, pengeluaran, atau pelaporan. Anda dapat mengisi form secara lengkap sesuai data fisik, mengunduh file template resmi, serta mencetak lembar surat keterangan berformat resmi beserta lampiran tabel rinciannya.
+              Klik menu <strong>Barang Persediaan</strong> atau <strong>Aset Tetap (BMN)</strong> di sebelah kiri untuk membuka sub-menu lengkap. Setiap entri surat keterangan dan permintaan barang otomatis menghasilkan lembar cetak standar BPS Kabupaten Alor.
             </p>
           </div>
         </section>
@@ -202,12 +228,12 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
               <div>
                 <h3 class="font-bold text-slate-800">Master Katalog Barang Persediaan</h3>
-                <p class="text-xs text-slate-500">Tambah manual atau unggah file Excel (.xlsx / .csv) untuk pembaruan/timpa stok massal.</p>
+                <p class="text-xs text-slate-500">Tambah manual atau unggah file Excel (.xlsx / .csv) untuk pembaruan stok massal.</p>
               </div>
               <div class="operator-controls hidden flex flex-wrap gap-2">
                 <button onclick="tambahBarangManual()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Satuan</button>
                 <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
-                  <i class="fa-solid fa-file-excel mr-1"></i> Upload File Excel (Massal)
+                  <i class="fa-solid fa-file-excel mr-1"></i> Upload File Excel
                   <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
                 </label>
               </div>
@@ -249,7 +275,7 @@
               </div>
             </div>
 
-            <!-- Form Isian Data Pejabat & Surat -->
+            <!-- Form Isian Surat -->
             <form id="formInputSurat" onsubmit="simpanDanCetakSurat(event)" class="space-y-6 text-xs">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -269,7 +295,7 @@
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
                 <div>
                   <label class="block font-semibold mb-1">Nama Pejabat / Pembuat:</label>
-                  <input type="text" id="inpNamaPejabat" required placeholder="Nama Lengkap & Gelar" class="w-full border p-2 rounded bg-white outline-none focus:border-blue-600">
+                  <input type="text" id="inpNamaPejabat" required placeholder="Nama Lengkap" class="w-full border p-2 rounded bg-white outline-none focus:border-blue-600">
                 </div>
                 <div>
                   <label class="block font-semibold mb-1">NIP Pejabat:</label>
@@ -281,7 +307,6 @@
                 </div>
               </div>
 
-              <!-- Tabel Entri Barang (Multi-Row) -->
               <div class="space-y-3">
                 <div class="flex justify-between items-center">
                   <h4 class="font-bold text-slate-700 uppercase tracking-wide text-xs">Rincian Barang Persediaan</h4>
@@ -301,9 +326,7 @@
                       <th class="p-2 border text-center w-12">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody id="tblFormBarangBody">
-                    <!-- Dynamic rows inserted here -->
-                  </tbody>
+                  <tbody id="tblFormBarangBody"></tbody>
                 </table>
               </div>
 
@@ -350,17 +373,14 @@
           </div>
         </section>
 
-        <!-- TAB: KARTU PERSEDIAAN (ATK/ARK) -->
+        <!-- TAB: KARTU PERSEDIAAN -->
         <section id="tab-kartu" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex justify-between items-center border-b pb-4">
               <div>
                 <h3 class="font-bold text-slate-800">Kartu Persediaan Barang Pakai Habis (ATK / ARK)</h3>
-                <p class="text-xs text-slate-500">Rekapitulasi mutasi keluar/masuk per bulan dan per nomor bukti.</p>
+                <p class="text-xs text-slate-500">Rekapitulasi mutasi keluar/masuk per barang.</p>
               </div>
-              <button onclick="cetakKartuPersediaan()" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold">
-                <i class="fa-solid fa-print mr-1"></i> Cetak Kartu Persediaan
-              </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div>
@@ -373,7 +393,7 @@
               </div>
             </div>
             <div id="kartuPreviewContainer" class="border p-4 rounded-lg bg-slate-50 overflow-x-auto text-xs">
-              <p class="text-slate-400 text-center py-4">Pilih barang untuk melihat kartu persediaan.</p>
+              <p class="text-slate-400 text-center py-4">Pilih barang untuk memuat rincian kartu persediaan.</p>
             </div>
           </div>
         </section>
@@ -386,7 +406,6 @@
                 <h3 class="font-bold text-slate-800">Surat Permintaan Barang (ATK / Cetakan / dll)</h3>
                 <p class="text-xs text-slate-500">Format resmi permintaan barang unit kerja BPS Kabupaten Alor.</p>
               </div>
-              <a href="#" id="btnTmplPermintaan" target="_blank" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Unduh Template</a>
             </div>
 
             <form onsubmit="cetakSuratPermintaanResmi(event)" class="space-y-4 text-xs">
@@ -405,7 +424,6 @@
                 </div>
               </div>
 
-              <!-- Tabel Permintaan Multi Barang -->
               <div class="space-y-2">
                 <div class="flex justify-between items-center">
                   <span class="font-semibold">Daftar Barang yang Diminta:</span>
@@ -448,30 +466,42 @@
           </div>
         </section>
 
-        <!-- TAB: ARSIP BMN -->
+        <!-- TAB: ARSIP ASET BMN (LENGKAP DENGAN FILTER SUB-KATEGORI) -->
         <section id="tab-bmn" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-            <div class="flex justify-between items-center border-b pb-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
               <div>
-                <h3 class="font-bold text-slate-800">Arsip Digital BMN (BAST, SK, Sertifikat, DBR)</h3>
-                <p class="text-xs text-slate-500">Penyimpanan tautan dokumen BMN multi-cloud.</p>
+                <h3 id="bmnSectionTitle" class="font-bold text-slate-800">Arsip Digital BMN</h3>
+                <p class="text-xs text-slate-500">Penyimpanan tautan dokumen BAST, SK PSP, Sertifikat Tanah/Gedung, dan DBR (Drive/OneDrive).</p>
               </div>
-              <button onclick="tambahBMN()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Dokumen BMN</button>
+              <div class="flex gap-2">
+                <select id="bmnFilterKat" onchange="filterBMNTabel(this.value)" class="border rounded p-1.5 text-xs outline-none">
+                  <option value="semua">Semua Kategori BMN</option>
+                  <option value="BAST">BAST Aset & Hibah</option>
+                  <option value="SK">SK Penetapan Status (PSP)</option>
+                  <option value="Sertifikat">Sertifikat Tanah & Gedung</option>
+                  <option value="DBR">DBR (Daftar Barang Ruangan)</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+                <button onclick="tambahBMN()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Dokumen BMN</button>
+              </div>
             </div>
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                  <th class="py-2.5 px-3">Kode BMN / NUP</th>
-                  <th class="py-2.5 px-3">Nama Aset</th>
-                  <th class="py-2.5 px-3">Kategori</th>
-                  <th class="py-2.5 px-3">Nomor Surat</th>
-                  <th class="py-2.5 px-3 text-right">Tautan Berkas</th>
-                </tr>
-              </thead>
-              <tbody id="tblBMN" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada dokumen BMN.</td></tr>
-              </tbody>
-            </table>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                    <th class="py-2.5 px-3">Kode BMN / NUP</th>
+                    <th class="py-2.5 px-3">Nama Aset</th>
+                    <th class="py-2.5 px-3">Kategori</th>
+                    <th class="py-2.5 px-3">Nomor Surat</th>
+                    <th class="py-2.5 px-3 text-right">Tautan Berkas</th>
+                  </tr>
+                </thead>
+                <tbody id="tblBMN" class="divide-y divide-slate-100">
+                  <tr><td colspan="5" class="text-center py-4 text-slate-400">Memuat berkas BMN...</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -479,8 +509,8 @@
         <section id="tab-riwayat" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="border-b pb-4">
-              <h3 class="font-bold text-slate-800">Riwayat Seluruh Dokumen & Surat Keterangan</h3>
-              <p class="text-xs text-slate-500">Unduh ulang atau cetak kembali berkas yang sudah pernah dibuat.</p>
+              <h3 class="font-bold text-slate-800">Riwayat Seluruh Dokumen Persediaan</h3>
+              <p class="text-xs text-slate-500">Daftar arsip surat keterangan yang telah dibuat oleh sistem.</p>
             </div>
             <table class="w-full text-left text-xs border-collapse">
               <thead>
@@ -530,10 +560,10 @@
     </main>
   </div>
 
-  <!-- ================= PRINT CONTAINER (FORMAT RESMI BPS) ================= -->
+  <!-- PRINT CONTAINER -->
   <div id="printContainer" class="hidden font-sans text-black p-8"></div>
 
-  <!-- SCRIPT APLIKASI -->
+  <!-- JAVASCRIPT APLIKASI -->
   <script>
     const SUPABASE_URL = "https://ijwlilcgewgsidejlpuk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
@@ -542,8 +572,21 @@
     let loggedInUser = null;
     let jenisDokumenAktif = 'Perolehan Lainnya';
     let masterBarangCache = [];
+    let bmnCache = [];
 
-    // 1. Auth & Login
+    // Dropdown Collapsible Handler
+    function toggleDropdown(menuId, btn) {
+      const menu = document.getElementById(menuId);
+      const icon = btn.querySelector('.fa-chevron-down');
+      const isHidden = menu.classList.contains('hidden');
+      
+      menu.classList.toggle('hidden', !isHidden);
+      if (icon) {
+        icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+    }
+
+    // Login Handler
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
@@ -604,8 +647,8 @@
       else badge.className = "px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full uppercase";
     }
 
-    // 2. Tab Routing
-    function switchTab(tabId, element) {
+    // Tab Switcher
+    function switchTab(tabId, element, filterParam = 'semua') {
       document.querySelectorAll('.content-panel').forEach(p => {
         p.classList.add('hidden');
         p.classList.remove('block');
@@ -626,9 +669,14 @@
         element.classList.add('bg-blue-600', 'text-white');
         element.classList.remove('text-slate-300');
       }
+
+      if (tabId === 'tab-bmn') {
+        document.getElementById('bmnFilterKat').value = filterParam;
+        filterBMNTabel(filterParam);
+      }
     }
 
-    // 3. Modul Pembuka Dokumen Dinamis
+    // Modul Dokumen Dinamis
     async function openFormDokumen(jenis) {
       jenisDokumenAktif = jenis;
       switchTab('tab-form-dokumen');
@@ -636,7 +684,6 @@
       document.getElementById('formBadgeJenis').innerText = `MODUL: ${jenis.toUpperCase()}`;
       document.getElementById('formJudulDokumen').innerText = `Entri Surat Keterangan / Dokumen ${jenis}`;
 
-      // Ambil Link Template dari DB
       const slug = jenis.toLowerCase().replace(/[\/\s]/g, '_');
       const { data } = await supabaseClient.from('template_dokumen').select('*').eq('jenis_dokumen', slug).single();
       const btnTmpl = document.getElementById('btnDownloadTemplateAktif');
@@ -648,7 +695,6 @@
         btnTmpl.classList.add('hidden');
       }
 
-      // Reset Baris Barang
       document.getElementById('tblFormBarangBody').innerHTML = '';
       tambahBarisBarang();
     }
@@ -692,7 +738,6 @@
       row.querySelector('.inp-total').value = qty * harga;
     }
 
-    // 4. Generator Surat Format Resmi BPS
     async function simpanDanCetakSurat(e) {
       e.preventDefault();
       const noSurat = document.getElementById('inpNoSurat').value;
@@ -703,7 +748,6 @@
       const ket = document.getElementById('inpKeterangan').value;
       const link = document.getElementById('inpLinkBukti').value;
 
-      // Ambil daftar barang dari tabel
       const rows = document.querySelectorAll('#tblFormBarangBody tr');
       const rincian = [];
       rows.forEach(r => {
@@ -719,7 +763,6 @@
         });
       });
 
-      // Simpan ke database Supabase
       await supabaseClient.from('riwayat_dokumen_persediaan').insert([{
         jenis_transaksi: jenisDokumenAktif,
         nomor_surat: noSurat,
@@ -732,21 +775,16 @@
         file_url_lampiran: link
       }]);
 
-      // Buat Render Halaman Cetak Sesuai Gambar Format BPS
       const printArea = document.getElementById('printContainer');
       const formatTgl = new Date(tglSurat).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
       printArea.innerHTML = `
-        <!-- HALAMAN 1: SURAT KETERANGAN RESMI -->
         <div style="min-height: 100vh; page-break-after: always; padding: 20px;">
-          <!-- KOP SURAT BPS ALOR & SENSUS EKONOMI 2026 -->
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid black; padding-bottom: 8px; margin-bottom: 20px;">
-            <div style="display: flex; align-items: center; gap: 15px;">
-              <div>
-                <h2 style="font-size: 16px; font-weight: bold; margin: 0; text-transform: uppercase;">BADAN PUSAT STATISTIK</h2>
-                <h2 style="font-size: 16px; font-weight: bold; margin: 0; text-transform: uppercase;">KABUPATEN ALOR</h2>
-                <p style="font-size: 11px; margin: 0;">Jl. Panglima Polim No. 17 Kalabahi Telp. 0386-21046</p>
-              </div>
+            <div>
+              <h2 style="font-size: 16px; font-weight: bold; margin: 0; text-transform: uppercase;">BADAN PUSAT STATISTIK</h2>
+              <h2 style="font-size: 16px; font-weight: bold; margin: 0; text-transform: uppercase;">KABUPATEN ALOR</h2>
+              <p style="font-size: 11px; margin: 0;">Jl. Panglima Polim No. 17 Kalabahi Telp. 0386-21046</p>
             </div>
             <div style="text-align: right;">
               <span style="font-size: 14px; font-weight: 800; color: #b45309; text-transform: uppercase; letter-spacing: 1px;">SENSUS EKONOMI 2026</span>
@@ -781,7 +819,6 @@
           </div>
         </div>
 
-        <!-- HALAMAN 2: LAMPIRAN TABEL RINCIAN BARANG -->
         <div style="min-height: 100vh; padding: 20px;">
           <div style="font-size: 11px; margin-bottom: 15px;">
             <p style="margin: 0;">Lampiran</p>
@@ -827,7 +864,7 @@
       loadAllData();
     }
 
-    // 5. Upload File Excel Massal (SheetJS)
+    // Excel Massal Handler
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -845,7 +882,6 @@
             return;
           }
 
-          // Format kolom yang diharapkan: Kode_Barang, Nama_Barang, Satuan, Stok
           const insertData = rows.map(r => ({
             kode_barang: String(r.Kode_Barang || r.kode || r.KODE || ''),
             nama_barang: String(r.Nama_Barang || r.nama || r.NAMA || ''),
@@ -853,22 +889,43 @@
             stok_tersedia: parseInt(r.Stok || r.stok || r.Jumlah || 0)
           })).filter(x => x.kode_barang && x.nama_barang);
 
-          // Upsert ke Supabase
           const { error } = await supabaseClient.from('master_barang').upsert(insertData, { onConflict: 'kode_barang' });
           if (error) throw error;
 
           alert(`Berhasil memperbarui ${insertData.length} data barang dari Excel!`);
           loadAllData();
         } catch (err) {
-          alert("Gagal membaca Excel. Pastikan kolom memiliki header: Kode_Barang, Nama_Barang, Satuan, Stok");
+          alert("Gagal membaca Excel. Pastikan header kolom: Kode_Barang, Nama_Barang, Satuan, Stok");
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // 6. Muat Seluruh Data
+    // Filter Aset BMN
+    function filterBMNTabel(kategori) {
+      const tbl = document.getElementById('tblBMN');
+      const filtered = (kategori === 'semua') ? bmnCache : bmnCache.filter(b => b.kategori_dokumen === kategori);
+
+      if (filtered.length > 0) {
+        tbl.innerHTML = filtered.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-mono">${b.kode_bmn || '-'} / ${b.nup || '-'}</td>
+            <td class="py-2 px-3 font-bold">${b.nama_aset}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-100 text-cyan-800">${b.kategori_dokumen}</span></td>
+            <td class="py-2 px-3">${b.nomor_dokumen || '-'}</td>
+            <td class="py-2 px-3 text-right">
+              <a href="${b.file_url_dokumen}" target="_blank" class="bg-blue-50 text-blue-700 px-3 py-1 rounded text-xs font-bold border border-blue-200 hover:bg-blue-100">Buka Berkas</a>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbl.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-slate-400">Tidak ada berkas pada kategori ini.</td></tr>';
+      }
+    }
+
+    // Muat Semua Data
     async function loadAllData() {
-      // Katalog Barang
+      // 1. Katalog Barang
       const { data: barang } = await supabaseClient.from('master_barang').select('*').order('nama_barang');
       masterBarangCache = barang || [];
       document.getElementById('statBarang').innerText = masterBarangCache.length;
@@ -882,10 +939,10 @@
         </tr>
       `).join('') || '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada katalog.</td></tr>';
 
-      // Dropdown Kartu
+      // 2. Dropdown Kartu
       document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.nama_barang} (${b.kode_barang})</option>`).join('');
 
-      // Opname Fisik
+      // 3. Opname
       const { data: opname } = await supabaseClient.from('opname_fisik').select('*, master_barang(nama_barang)').order('id', { ascending: false });
       document.getElementById('tblOpname').innerHTML = (opname || []).map(o => `
         <tr class="hover:bg-slate-50">
@@ -899,7 +956,7 @@
         </tr>
       `).join('') || '<tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname.</td></tr>';
 
-      // Riwayat Dokumen
+      // 4. Riwayat Dokumen
       const { data: riwayat } = await supabaseClient.from('riwayat_dokumen_persediaan').select('*').order('id', { ascending: false });
       document.getElementById('statDokumen').innerText = riwayat ? riwayat.length : 0;
       document.getElementById('tblRiwayatDokumen').innerHTML = (riwayat || []).map(r => `
@@ -914,22 +971,13 @@
         </tr>
       `).join('') || '<tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada riwayat dokumen.</td></tr>';
 
-      // BMN
+      // 5. BMN
       const { data: bmn } = await supabaseClient.from('arsip_bmn').select('*').order('created_at', { ascending: false });
-      document.getElementById('statBMN').innerText = bmn ? bmn.length : 0;
-      document.getElementById('tblBMN').innerHTML = (bmn || []).map(b => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 px-3 font-mono">${b.kode_bmn || '-'} / ${b.nup || '-'}</td>
-          <td class="py-2 px-3 font-bold">${b.nama_aset}</td>
-          <td class="py-2 px-3">${b.kategori_dokumen}</td>
-          <td class="py-2 px-3">${b.nomor_dokumen || '-'}</td>
-          <td class="py-2 px-3 text-right">
-            <a href="${b.file_url_dokumen}" target="_blank" class="bg-blue-50 text-blue-700 px-3 py-1 rounded text-xs font-bold border border-blue-200">Buka Berkas</a>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada berkas BMN.</td></tr>';
+      bmnCache = bmn || [];
+      document.getElementById('statBMN').innerText = bmnCache.length;
+      filterBMNTabel(document.getElementById('bmnFilterKat').value);
 
-      // Users (Admin)
+      // 6. Users (Admin)
       if (loggedInUser && loggedInUser.role === 'admin') {
         const { data: users } = await supabaseClient.from('app_users').select('*').order('nama_lengkap');
         document.getElementById('tblUsers').innerHTML = (users || []).map(u => `
@@ -946,7 +994,7 @@
       }
     }
 
-    // Modal & Tindakan Lainnya
+    // Modal Operasional
     async function tambahBarangManual() {
       const kode = prompt("Kode Barang:");
       if (!kode) return;
@@ -987,7 +1035,7 @@
       if (!nama) return;
       const kode = prompt("Kode BMN:");
       const nup = prompt("NUP:");
-      const kat = prompt("Kategori Berkas (BAST / SK / Sertifikat / DBR):", "BAST");
+      const kat = prompt("Kategori Berkas (BAST / SK / Sertifikat / DBR / Lainnya):", "BAST");
       const no = prompt("Nomor Surat:");
       const url = prompt("Link File Berkas (Drive/OneDrive):");
 
@@ -1026,7 +1074,6 @@
       }
     }
 
-    // Inisialisasi baris pertama surat permintaan
     function tambahBarisPermintaan() {
       const tbody = document.getElementById('tblPermintaanBody');
       const tr = document.createElement('tr');
