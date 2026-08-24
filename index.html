@@ -221,7 +221,6 @@
                 <p class="text-xs text-slate-500">Tabel referensi persediaan BPS Kabupaten Alor (Format SAKTI).</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <!-- Tombol Refresh Data -->
                 <button onclick="refreshKatalog()" id="btnRefreshKatalog" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-300">
                   <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
                 </button>
@@ -235,13 +234,12 @@
               </div>
             </div>
 
-            <!-- Status Upload / Loading Bar -->
+            <!-- Status Upload Loading Bar -->
             <div id="uploadProgress" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex items-center gap-2">
               <i class="fa-solid fa-circle-notch fa-spin text-blue-600"></i>
               <span id="uploadProgressText">Sedang memproses dan menyimpan data...</span>
             </div>
 
-            <!-- Tabel Format BPS / SAKTI -->
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse border border-slate-200">
                 <thead>
@@ -564,9 +562,9 @@
     </main>
   </div>
 
-  <!-- ================= MODAL POPUP TAMBAH AKUN ================= -->
+  <!-- MODAL POPUP TAMBAH AKUN -->
   <div id="modalUser" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 animate-fade-in">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
         <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
           <i class="fa-solid fa-user-shield text-purple-600"></i> Pendaftaran Akun Pengguna
@@ -613,7 +611,7 @@
     const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const SESSION_EXPIRY_MS = 60 * 60 * 1000; // Auto-Logout setelah 1 Jam (3600 detik)
+    const SESSION_EXPIRY_MS = 60 * 60 * 1000;
     let loggedInUser = null;
     let jenisDokumenAktif = 'Perolehan Lainnya';
     let masterBarangCache = [];
@@ -634,7 +632,6 @@
       if (savedUser && sessionTime) {
         const elapsed = Date.now() - parseInt(sessionTime);
         if (elapsed < SESSION_EXPIRY_MS) {
-          // Sesi masih valid
           loggedInUser = JSON.parse(savedUser);
           document.getElementById('loginScreen').classList.add('hidden');
           document.getElementById('mainApp').classList.remove('hidden');
@@ -997,7 +994,7 @@
       loadAllData();
     }
 
-    // UPLOAD EXCEL FLEKSIBEL DENGAN SISTEM BATCH/CHUNKING
+    // UPLOAD EXCEL FLEKSIBEL DENGAN MAP KOLOM LENGKAP
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1082,13 +1079,21 @@
             return;
           }
 
-          progressText.innerText = `Menyimpan ${insertData.length} data ke database secara bertahap...`;
+          progressText.innerText = `Menyimpan ${insertData.length} data ke database...`;
 
-          // Batch Upload per 200 data agar tidak timeout di Supabase
+          // Kirim batch per 200 data dengan penanganan error eksplisit
           const chunkSize = 200;
           for (let i = 0; i < insertData.length; i += chunkSize) {
             const chunk = insertData.slice(i, i + chunkSize);
-            await supabaseClient.from('master_barang').upsert(chunk, { onConflict: 'kd_barang,kd_brng' });
+            const { error } = await supabaseClient.from('master_barang').upsert(chunk, { onConflict: 'kd_barang,kd_brng' });
+            if (error) {
+              // Fallback langsung insert
+              const { error: insertErr } = await supabaseClient.from('master_barang').insert(chunk);
+              if (insertErr) {
+                console.error("Gagal simpan batch:", insertErr);
+                throw new Error(insertErr.message);
+              }
+            }
           }
 
           progressBox.classList.add('hidden');
@@ -1097,7 +1102,7 @@
         } catch (err) {
           console.error(err);
           progressBox.classList.add('hidden');
-          alert("Gagal membaca file Excel. Pastikan format tabel memiliki baris header yang jelas.");
+          alert("Gagal menyimpan ke database: " + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -1105,9 +1110,8 @@
 
     async function refreshKatalog() {
       const tbody = document.getElementById('tblKatalog');
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat ulang data...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat data katalog...</td></tr>';
       
-      // Ambil hingga 5000 baris data
       const { data: barang, error } = await supabaseClient.from('master_barang').select('*').order('kd_barang').range(0, 5000);
       if (error) {
         tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-rose-500">Gagal memuat katalog: ' + error.message + '</td></tr>';
@@ -1122,8 +1126,8 @@
           <tr class="hover:bg-slate-50">
             <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_brng || '-'}</td>
             <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_barang || b.kode_barang || '-'}</td>
-            <td class="py-2.5 px-3 uppercase text-center border border-slate-200">${b.satuan}</td>
-            <td class="py-2.5 px-3 font-bold border border-slate-200">${b.deskripsi || b.nama_barang}</td>
+            <td class="py-2.5 px-3 uppercase text-center border border-slate-200">${b.satuan || '-'}</td>
+            <td class="py-2.5 px-3 font-bold border border-slate-200">${b.deskripsi || b.nama_barang || '-'}</td>
           </tr>
         `).join('');
       } else {
@@ -1369,7 +1373,6 @@
       window.print();
     }
 
-    // Inisialisasi pengecekan sesi saat halaman dibuka
     checkSessionOnLoad();
   </script>
 </body>
