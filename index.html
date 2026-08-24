@@ -64,15 +64,16 @@
             <i class="fa-solid fa-chart-pie w-4"></i> Dashboard
           </button>
 
-          <!-- 2. Menu Induk: Pengelolaan Barang Persediaan (Dropdown) -->
+          <!-- 2. Menu Induk: Barang Persediaan (Dropdown) -->
           <div>
             <button type="button" onclick="toggleDropdown('menuPersediaan', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-packing w-4 text-amber-400"></i> Barang Persediaan</span>
               <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
             </button>
             <div id="menuPersediaan" class="hidden pl-4 pr-1 py-1 space-y-1 bg-slate-950/40 rounded-lg mt-1 border-l-2 border-amber-500/40">
-              <button onclick="switchTab('tab-katalog', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition">
-                <i class="fa-solid fa-table-list w-3.5 text-slate-400"></i> Katalog & Upload Excel
+              <!-- Menu Katalog Barang -->
+              <button onclick="switchTab('tab-katalog', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition font-semibold text-amber-300">
+                <i class="fa-solid fa-table-list w-3.5"></i> Katalog Barang
               </button>
 
               <p class="px-2.5 pt-2 text-[9px] font-bold text-amber-400 uppercase tracking-wider">Perolehan</p>
@@ -134,7 +135,7 @@
             </div>
           </div>
 
-          <!-- 3. Menu Induk: Aset Tetap / BMN (Dropdown) -->
+          <!-- 3. Menu Induk: Aset Tetap (BMN) -->
           <div>
             <button type="button" onclick="toggleDropdown('menuBMN', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-landmark w-4 text-cyan-400"></i> Aset Tetap (BMN)</span>
@@ -161,7 +162,7 @@
 
           <!-- 4. Menu Tambahan -->
           <button onclick="switchTab('tab-riwayat', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
-            <i class="fa-solid fa-clock-rotate-left w-4"></i> Riwayat & Cetak Ulang
+            <i class="fa-solid fa-clock-rotate-left w-4"></i> Riwayat Dokumen
           </button>
           <button id="navAdminBtn" onclick="switchTab('tab-admin', this)" class="nav-item hidden w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
             <i class="fa-solid fa-users-gear w-4 text-purple-400"></i> Manajemen Akun
@@ -169,7 +170,7 @@
         </nav>
       </div>
 
-      <!-- Info Login & Logout -->
+      <!-- User Info & Logout -->
       <div class="p-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between">
         <div class="overflow-hidden">
           <p id="userDisplayName" class="text-xs font-bold text-white truncate">-</p>
@@ -181,7 +182,7 @@
       </div>
     </aside>
 
-    <!-- Konten Layar -->
+    <!-- Konten Utama -->
     <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50">
       <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex justify-between items-center sticky top-0 z-10">
         <div>
@@ -213,22 +214,15 @@
               <h3 class="text-2xl font-bold text-emerald-600 mt-1">Aktif</h3>
             </div>
           </div>
-
-          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <h4 class="font-bold text-slate-800 mb-2">Petunjuk Navigasi Menu</h4>
-            <p class="text-xs text-slate-600 leading-relaxed">
-              Klik menu <strong>Barang Persediaan</strong> atau <strong>Aset Tetap (BMN)</strong> di sebelah kiri untuk membuka sub-menu lengkap. Setiap entri surat keterangan dan permintaan barang otomatis menghasilkan lembar cetak standar BPS Kabupaten Alor.
-            </p>
-          </div>
         </section>
 
-        <!-- TAB: KATALOG BARANG & UPLOAD EXCEL -->
+        <!-- TAB: KATALOG BARANG (Disesuaikan dengan tabel Kd Brng, Kd Barang, Satuan, Deskripsi) -->
         <section id="tab-katalog" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
               <div>
-                <h3 class="font-bold text-slate-800">Master Katalog Barang Persediaan</h3>
-                <p class="text-xs text-slate-500">Tambah manual atau unggah file Excel (.xlsx / .csv) untuk pembaruan stok massal.</p>
+                <h3 class="font-bold text-slate-800 text-base">Katalog Barang</h3>
+                <p class="text-xs text-slate-500">Daftar master persediaan BPS Kabupaten Alor.</p>
               </div>
               <div class="operator-controls hidden flex flex-wrap gap-2">
                 <button onclick="tambahBarangManual()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Satuan</button>
@@ -239,14 +233,15 @@
               </div>
             </div>
 
+            <!-- Tabel Katalog Format BPS -->
             <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs border-collapse">
+              <table class="w-full text-left text-xs border-collapse border border-slate-200">
                 <thead>
-                  <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                    <th class="py-2.5 px-3">Kode Barang</th>
-                    <th class="py-2.5 px-3">Nama Barang Persediaan</th>
-                    <th class="py-2.5 px-3">Satuan</th>
-                    <th class="py-2.5 px-3 text-center">Stok Tersedia</th>
+                  <tr class="bg-slate-100 text-slate-700 uppercase">
+                    <th class="py-2.5 px-3 border border-slate-200 w-28">Kd Brng</th>
+                    <th class="py-2.5 px-3 border border-slate-200 w-36">Kd Barang</th>
+                    <th class="py-2.5 px-3 border border-slate-200 w-28">Satuan</th>
+                    <th class="py-2.5 px-3 border border-slate-200">Deskripsi</th>
                   </tr>
                 </thead>
                 <tbody id="tblKatalog" class="divide-y divide-slate-100">
@@ -257,7 +252,7 @@
           </div>
         </section>
 
-        <!-- TAB: FORM ENTRI TRANSAKSI & DOKUMEN DINAMIS -->
+        <!-- TAB: FORM ENTRI TRANSAKSI -->
         <section id="tab-form-dokumen" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
@@ -267,7 +262,7 @@
               </div>
               <div class="flex gap-2">
                 <a id="btnDownloadTemplateAktif" href="#" target="_blank" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
-                  <i class="fa-solid fa-download mr-1"></i> Unduh Template Resmi
+                  <i class="fa-solid fa-download mr-1"></i> Unduh Template
                 </a>
                 <button onclick="updateLinkTemplateAktif()" class="operator-controls hidden bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
                   <i class="fa-solid fa-link mr-1"></i> Update Link Template
@@ -275,7 +270,7 @@
               </div>
             </div>
 
-            <!-- Form Isian Surat -->
+            <!-- Form Surat -->
             <form id="formInputSurat" onsubmit="simpanDanCetakSurat(event)" class="space-y-6 text-xs">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -317,9 +312,10 @@
                 <table class="w-full text-left text-xs border-collapse border border-slate-200">
                   <thead class="bg-slate-100 text-slate-700 uppercase">
                     <tr>
-                      <th class="p-2 border">Kode Barang</th>
-                      <th class="p-2 border">Nama Barang</th>
-                      <th class="p-2 border">Satuan</th>
+                      <th class="p-2 border w-28">Kd Brng</th>
+                      <th class="p-2 border w-32">Kd Barang</th>
+                      <th class="p-2 border">Deskripsi Barang</th>
+                      <th class="p-2 border w-24">Satuan</th>
                       <th class="p-2 border w-24">Jumlah</th>
                       <th class="p-2 border w-32">Harga Satuan (Rp)</th>
                       <th class="p-2 border w-32">Total Harga (Rp)</th>
@@ -358,7 +354,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b text-slate-600 uppercase">
                   <th class="py-2.5 px-3">Tanggal</th>
-                  <th class="py-2.5 px-3">Nama Barang</th>
+                  <th class="py-2.5 px-3">Deskripsi Barang</th>
                   <th class="py-2.5 px-3 text-center">Stok Sistem</th>
                   <th class="py-2.5 px-3 text-center">Stok Fisik</th>
                   <th class="py-2.5 px-3 text-center">Selisih</th>
@@ -385,15 +381,12 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div>
                 <label class="block font-semibold mb-1">Pilih Barang:</label>
-                <select id="selKartuBarang" onchange="generateTampilanKartu()" class="w-full border p-2 rounded outline-none"></select>
+                <select id="selKartuBarang" class="w-full border p-2 rounded outline-none"></select>
               </div>
               <div>
                 <label class="block font-semibold mb-1">Tahun Anggaran:</label>
-                <input type="number" id="inpKartuTahun" value="2026" onchange="generateTampilanKartu()" class="w-full border p-2 rounded outline-none">
+                <input type="number" id="inpKartuTahun" value="2026" class="w-full border p-2 rounded outline-none">
               </div>
-            </div>
-            <div id="kartuPreviewContainer" class="border p-4 rounded-lg bg-slate-50 overflow-x-auto text-xs">
-              <p class="text-slate-400 text-center py-4">Pilih barang untuk memuat rincian kartu persediaan.</p>
             </div>
           </div>
         </section>
@@ -432,7 +425,7 @@
                 <table class="w-full text-left text-xs border border-collapse">
                   <thead class="bg-slate-100">
                     <tr>
-                      <th class="p-2 border">Nama Barang</th>
+                      <th class="p-2 border">Deskripsi Barang</th>
                       <th class="p-2 border w-28">Satuan</th>
                       <th class="p-2 border w-28">Banyaknya Diminta</th>
                       <th class="p-2 border w-28">Banyaknya Disetujui</th>
@@ -466,12 +459,12 @@
           </div>
         </section>
 
-        <!-- TAB: ARSIP ASET BMN (LENGKAP DENGAN FILTER SUB-KATEGORI) -->
+        <!-- TAB: ARSIP ASET BMN -->
         <section id="tab-bmn" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
               <div>
-                <h3 id="bmnSectionTitle" class="font-bold text-slate-800">Arsip Digital BMN</h3>
+                <h3 class="font-bold text-slate-800">Arsip Digital BMN</h3>
                 <p class="text-xs text-slate-500">Penyimpanan tautan dokumen BAST, SK PSP, Sertifikat Tanah/Gedung, dan DBR (Drive/OneDrive).</p>
               </div>
               <div class="flex gap-2">
@@ -574,7 +567,6 @@
     let masterBarangCache = [];
     let bmnCache = [];
 
-    // Dropdown Collapsible Handler
     function toggleDropdown(menuId, btn) {
       const menu = document.getElementById(menuId);
       const icon = btn.querySelector('.fa-chevron-down');
@@ -586,7 +578,6 @@
       }
     }
 
-    // Login Handler
     async function handleLogin(e) {
       e.preventDefault();
       const email = document.getElementById('loginEmail').value.trim();
@@ -647,7 +638,6 @@
       else badge.className = "px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full uppercase";
     }
 
-    // Tab Switcher
     function switchTab(tabId, element, filterParam = 'semua') {
       document.querySelectorAll('.content-panel').forEach(p => {
         p.classList.add('hidden');
@@ -676,7 +666,6 @@
       }
     }
 
-    // Modul Dokumen Dinamis
     async function openFormDokumen(jenis) {
       jenisDokumenAktif = jenis;
       switchTab('tab-form-dokumen');
@@ -702,15 +691,16 @@
     function tambahBarisBarang() {
       const tbody = document.getElementById('tblFormBarangBody');
       const rowId = Date.now() + Math.random();
-      const optionsBarang = masterBarangCache.map(b => `<option value="${b.id}" data-kode="${b.kode_barang}" data-nama="${b.nama_barang}" data-satuan="${b.satuan}">${b.nama_barang} (${b.kode_barang})</option>`).join('');
+      const optionsBarang = masterBarangCache.map(b => `<option value="${b.id}" data-kdbrng="${b.kd_brng || ''}" data-kdbarang="${b.kd_barang || ''}" data-nama="${b.deskripsi || b.nama_barang || ''}" data-satuan="${b.satuan}">${b.deskripsi || b.nama_barang} (${b.kd_barang || b.kode_barang})</option>`).join('');
 
       const tr = document.createElement('tr');
       tr.id = `row-${rowId}`;
       tr.innerHTML = `
-        <td class="p-1 border"><input type="text" class="inp-kode w-full border p-1 rounded font-mono" readonly></td>
+        <td class="p-1 border"><input type="text" class="inp-kd-brng w-full border p-1 rounded font-mono" readonly></td>
+        <td class="p-1 border"><input type="text" class="inp-kd-barang w-full border p-1 rounded font-mono" readonly></td>
         <td class="p-1 border">
           <select onchange="autoFillBarang(this, '${rowId}')" class="sel-barang w-full border p-1 rounded">
-            <option value="">-- Pilih Barang --</option>
+            <option value="">-- Pilih Deskripsi Barang --</option>
             ${optionsBarang}
           </select>
         </td>
@@ -726,7 +716,8 @@
     function autoFillBarang(sel, rowId) {
       const opt = sel.options[sel.selectedIndex];
       const row = document.getElementById(`row-${rowId}`);
-      row.querySelector('.inp-kode').value = opt.getAttribute('data-kode') || '';
+      row.querySelector('.inp-kd-brng').value = opt.getAttribute('data-kdbrng') || '';
+      row.querySelector('.inp-kd-barang').value = opt.getAttribute('data-kdbarang') || '';
       row.querySelector('.inp-satuan').value = opt.getAttribute('data-satuan') || '';
       hitungTotalBaris(rowId);
     }
@@ -754,7 +745,8 @@
         const sel = r.querySelector('.sel-barang');
         const nama = sel.options[sel.selectedIndex]?.getAttribute('data-nama') || '-';
         rincian.push({
-          kode: r.querySelector('.inp-kode').value,
+          kd_brng: r.querySelector('.inp-kd-brng').value,
+          kd_barang: r.querySelector('.inp-kd-barang').value,
           nama: nama,
           satuan: r.querySelector('.inp-satuan').value,
           qty: r.querySelector('.inp-qty').value,
@@ -829,8 +821,9 @@
           <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; border: 1px solid black;">
             <thead>
               <tr style="background-color: #e2e8f0; text-align: center;">
-                <th style="border: 1px solid black; padding: 8px;">Kode Barang</th>
-                <th style="border: 1px solid black; padding: 8px;">Nama Barang</th>
+                <th style="border: 1px solid black; padding: 8px;">Kd Brng</th>
+                <th style="border: 1px solid black; padding: 8px;">Kd Barang</th>
+                <th style="border: 1px solid black; padding: 8px;">Deskripsi Barang</th>
                 <th style="border: 1px solid black; padding: 8px;">Satuan</th>
                 <th style="border: 1px solid black; padding: 8px;">Jumlah</th>
                 <th style="border: 1px solid black; padding: 8px;">Harga Satuan (Rp)</th>
@@ -840,7 +833,8 @@
             <tbody>
               ${rincian.map(b => `
                 <tr>
-                  <td style="border: 1px solid black; padding: 6px; font-family: monospace;">${b.kode}</td>
+                  <td style="border: 1px solid black; padding: 6px; font-family: monospace; text-align: center;">${b.kd_brng || '-'}</td>
+                  <td style="border: 1px solid black; padding: 6px; font-family: monospace; text-align: center;">${b.kd_barang || '-'}</td>
                   <td style="border: 1px solid black; padding: 6px; font-weight: bold;">${b.nama}</td>
                   <td style="border: 1px solid black; padding: 6px; text-align: center;">${b.satuan}</td>
                   <td style="border: 1px solid black; padding: 6px; text-align: center;">${b.qty}</td>
@@ -864,7 +858,7 @@
       loadAllData();
     }
 
-    // Excel Massal Handler
+    // Excel Massal Handler (Kd Brng, Kd Barang, Satuan, Deskripsi)
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -882,26 +876,32 @@
             return;
           }
 
+          // Format kolom: Kd Brng, Kd Barang, Satuan, Deskripsi
           const insertData = rows.map(r => ({
-            kode_barang: String(r.Kode_Barang || r.kode || r.KODE || ''),
-            nama_barang: String(r.Nama_Barang || r.nama || r.NAMA || ''),
-            satuan: String(r.Satuan || r.satuan || 'Pcs'),
-            stok_tersedia: parseInt(r.Stok || r.stok || r.Jumlah || 0)
-          })).filter(x => x.kode_barang && x.nama_barang);
+            kd_brng: String(r['Kd Brng'] || r['KD BRNG'] || r['kd_brng'] || r['Kd_Brng'] || '').trim(),
+            kd_barang: String(r['Kd Barang'] || r['KD BARANG'] || r['kd_barang'] || r['Kd_Barang'] || '').trim(),
+            kode_barang: String(r['Kd Barang'] || r['KD BARANG'] || r['kd_barang'] || '').trim(),
+            satuan: String(r['Satuan'] || r['SATUAN'] || r['satuan'] || 'Pcs').trim(),
+            deskripsi: String(r['Deskripsi'] || r['DESKRIPSI'] || r['deskripsi'] || r['Nama Barang'] || '').trim(),
+            nama_barang: String(r['Deskripsi'] || r['DESKRIPSI'] || r['deskripsi'] || r['Nama Barang'] || '').trim(),
+            stok_tersedia: parseInt(r['Stok'] || r['Jumlah'] || 0)
+          })).filter(x => x.kd_barang && x.deskripsi);
 
-          const { error } = await supabaseClient.from('master_barang').upsert(insertData, { onConflict: 'kode_barang' });
-          if (error) throw error;
+          const { error } = await supabaseClient.from('master_barang').upsert(insertData, { onConflict: 'kd_barang,kd_brng' });
+          if (error) {
+            // Fallback insert jika index unik belum dibuat
+            await supabaseClient.from('master_barang').insert(insertData);
+          }
 
-          alert(`Berhasil memperbarui ${insertData.length} data barang dari Excel!`);
+          alert(`Berhasil mengunggah ${insertData.length} data barang dari Excel!`);
           loadAllData();
         } catch (err) {
-          alert("Gagal membaca Excel. Pastikan header kolom: Kode_Barang, Nama_Barang, Satuan, Stok");
+          alert("Gagal membaca file Excel. Pastikan nama header kolom persis: Kd Brng, Kd Barang, Satuan, Deskripsi");
         }
       };
       reader.readAsArrayBuffer(file);
     }
 
-    // Filter Aset BMN
     function filterBMNTabel(kategori) {
       const tbl = document.getElementById('tblBMN');
       const filtered = (kategori === 'semua') ? bmnCache : bmnCache.filter(b => b.kategori_dokumen === kategori);
@@ -923,31 +923,30 @@
       }
     }
 
-    // Muat Semua Data
     async function loadAllData() {
       // 1. Katalog Barang
-      const { data: barang } = await supabaseClient.from('master_barang').select('*').order('nama_barang');
+      const { data: barang } = await supabaseClient.from('master_barang').select('*').order('kd_barang');
       masterBarangCache = barang || [];
       document.getElementById('statBarang').innerText = masterBarangCache.length;
 
       document.getElementById('tblKatalog').innerHTML = masterBarangCache.map(b => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-mono font-medium">${b.kode_barang}</td>
-          <td class="py-2.5 px-3 font-bold">${b.nama_barang}</td>
-          <td class="py-2.5 px-3">${b.satuan}</td>
-          <td class="py-2.5 px-3 text-center font-bold">${b.stok_tersedia}</td>
+          <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_brng || '-'}</td>
+          <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_barang || b.kode_barang || '-'}</td>
+          <td class="py-2.5 px-3 uppercase text-center border border-slate-200">${b.satuan}</td>
+          <td class="py-2.5 px-3 font-bold border border-slate-200">${b.deskripsi || b.nama_barang}</td>
         </tr>
-      `).join('') || '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada katalog.</td></tr>';
+      `).join('') || '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada katalog barang.</td></tr>';
 
       // 2. Dropdown Kartu
-      document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.nama_barang} (${b.kode_barang})</option>`).join('');
+      document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.deskripsi || b.nama_barang} (${b.kd_barang || b.kode_barang})</option>`).join('');
 
       // 3. Opname
-      const { data: opname } = await supabaseClient.from('opname_fisik').select('*, master_barang(nama_barang)').order('id', { ascending: false });
+      const { data: opname } = await supabaseClient.from('opname_fisik').select('*, master_barang(deskripsi, nama_barang)').order('id', { ascending: false });
       document.getElementById('tblOpname').innerHTML = (opname || []).map(o => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-3">${o.tanggal_opname}</td>
-          <td class="py-2 px-3 font-medium">${o.master_barang?.nama_barang || '-'}</td>
+          <td class="py-2 px-3 font-medium">${o.master_barang?.deskripsi || o.master_barang?.nama_barang || '-'}</td>
           <td class="py-2 px-3 text-center">${o.stok_tercatat}</td>
           <td class="py-2 px-3 text-center font-bold">${o.stok_fisik}</td>
           <td class="py-2 px-3 text-center font-bold ${o.stok_fisik - o.stok_tercatat < 0 ? 'text-red-600' : 'text-emerald-600'}">${o.stok_fisik - o.stok_tercatat}</td>
@@ -994,34 +993,40 @@
       }
     }
 
-    // Modal Operasional
     async function tambahBarangManual() {
-      const kode = prompt("Kode Barang:");
-      if (!kode) return;
-      const nama = prompt("Nama Barang:");
-      const satuan = prompt("Satuan (Rim/Pcs/Box):", "Pcs");
-      const stok = parseInt(prompt("Stok Awal:", "0")) || 0;
-      if (nama && satuan) {
-        await supabaseClient.from('master_barang').insert([{ kode_barang: kode, nama_barang: nama, satuan: satuan, stok_tersedia: stok }]);
+      const kdBrng = prompt("Kd Brng (contoh: 000001):", "000001");
+      if (!kdBrng) return;
+      const kdBarang = prompt("Kd Barang (contoh: 1010301001):", "1010301001");
+      const deskripsi = prompt("Deskripsi / Nama Barang (contoh: KERTAS HVS 70 GRAM):");
+      const satuan = prompt("Satuan (PAKET/RIM/BATANG/DOS/BUAH):", "RIM");
+      if (deskripsi && satuan) {
+        await supabaseClient.from('master_barang').insert([{
+          kd_brng: kdBrng,
+          kd_barang: kdBarang,
+          kode_barang: kdBarang,
+          deskripsi: deskripsi,
+          nama_barang: deskripsi,
+          satuan: satuan
+        }]);
         loadAllData();
       }
     }
 
     async function tambahOpname() {
-      const { data: barang } = await supabaseClient.from('master_barang').select('id, nama_barang, stok_tersedia');
+      const { data: barang } = await supabaseClient.from('master_barang').select('id, deskripsi, nama_barang, stok_tersedia');
       if (!barang || barang.length === 0) return;
-      const listStr = barang.map((b, i) => `${i + 1}. ${b.nama_barang} (Sistem: ${b.stok_tersedia})`).join('\n');
+      const listStr = barang.map((b, i) => `${i + 1}. ${b.deskripsi || b.nama_barang}`).join('\n');
       const idx = parseInt(prompt(`Pilih Barang:\n${listStr}`)) - 1;
       const b = barang[idx];
       if (!b) return;
 
-      const fisik = parseInt(prompt(`Jumlah Fisik Riil:`, b.stok_tersedia)) || 0;
+      const fisik = parseInt(prompt(`Jumlah Fisik Riil:`, b.stok_tersedia || 0)) || 0;
       const kondisi = prompt("Kondisi Fisik (Baik / Rusak Ringan / Rusak Berat):", "Baik");
       const ket = prompt("Catatan Opname:");
 
       await supabaseClient.from('opname_fisik').insert([{
         barang_id: b.id,
-        stok_tercatat: b.stok_tersedia,
+        stok_tercatat: b.stok_tersedia || 0,
         stok_fisik: fisik,
         kondisi: kondisi,
         keterangan: ket
@@ -1035,7 +1040,7 @@
       if (!nama) return;
       const kode = prompt("Kode BMN:");
       const nup = prompt("NUP:");
-      const kat = prompt("Kategori Berkas (BAST / SK / Sertifikat / DBR / Lainnya):", "BAST");
+      const kat = prompt("Kategori Berkas (BAST / SK / Sertifikat / DBR):", "BAST");
       const no = prompt("Nomor Surat:");
       const url = prompt("Link File Berkas (Drive/OneDrive):");
 
@@ -1128,7 +1133,7 @@
             <thead>
               <tr style="background-color: #e2e8f0; text-align: center;">
                 <th style="border: 1px solid black; padding: 6px; width: 35px;">No.</th>
-                <th style="border: 1px solid black; padding: 6px;">Nama Barang</th>
+                <th style="border: 1px solid black; padding: 6px;">Deskripsi Barang</th>
                 <th style="border: 1px solid black; padding: 6px; width: 80px;">Satuan</th>
                 <th style="border: 1px solid black; padding: 6px; width: 90px;">Banyaknya Diminta</th>
                 <th style="border: 1px solid black; padding: 6px; width: 90px;">Banyaknya Disetujui</th>
