@@ -59,19 +59,17 @@
         </div>
         
         <nav class="p-3 space-y-1.5 text-xs">
-          <!-- 1. Menu Dashboard -->
           <button onclick="switchTab('tab-dashboard', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-blue-600 text-white text-left font-medium transition">
             <i class="fa-solid fa-chart-pie w-4"></i> Dashboard
           </button>
 
-          <!-- 2. Menu Induk: Barang Persediaan (Dropdown) -->
+          <!-- 1. Menu Induk: Barang Persediaan (Dropdown) -->
           <div>
             <button type="button" onclick="toggleDropdown('menuPersediaan', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-packing w-4 text-amber-400"></i> Barang Persediaan</span>
               <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
             </button>
             <div id="menuPersediaan" class="hidden pl-4 pr-1 py-1 space-y-1 bg-slate-950/40 rounded-lg mt-1 border-l-2 border-amber-500/40">
-              <!-- Menu Katalog Barang -->
               <button onclick="switchTab('tab-katalog', this)" class="nav-item w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-slate-300 hover:text-white hover:bg-slate-800 text-left transition font-semibold text-amber-300">
                 <i class="fa-solid fa-table-list w-3.5"></i> Katalog Barang
               </button>
@@ -135,7 +133,7 @@
             </div>
           </div>
 
-          <!-- 3. Menu Induk: Aset Tetap (BMN) -->
+          <!-- 2. Menu Induk: Aset Tetap (BMN) -->
           <div>
             <button type="button" onclick="toggleDropdown('menuBMN', this)" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-semibold transition">
               <span class="flex items-center gap-2.5"><i class="fa-solid fa-landmark w-4 text-cyan-400"></i> Aset Tetap (BMN)</span>
@@ -160,7 +158,6 @@
             </div>
           </div>
 
-          <!-- 4. Menu Tambahan -->
           <button onclick="switchTab('tab-riwayat', this)" class="nav-item w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
             <i class="fa-solid fa-clock-rotate-left w-4"></i> Riwayat Dokumen
           </button>
@@ -170,7 +167,6 @@
         </nav>
       </div>
 
-      <!-- User Info & Logout -->
       <div class="p-3 border-t border-slate-800 bg-slate-950 flex items-center justify-between">
         <div class="overflow-hidden">
           <p id="userDisplayName" class="text-xs font-bold text-white truncate">-</p>
@@ -216,13 +212,13 @@
           </div>
         </section>
 
-        <!-- TAB: KATALOG BARANG (Disesuaikan dengan tabel Kd Brng, Kd Barang, Satuan, Deskripsi) -->
+        <!-- TAB: KATALOG BARANG -->
         <section id="tab-katalog" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4">
               <div>
                 <h3 class="font-bold text-slate-800 text-base">Katalog Barang</h3>
-                <p class="text-xs text-slate-500">Daftar master persediaan BPS Kabupaten Alor.</p>
+                <p class="text-xs text-slate-500">Tabel referensi persediaan BPS Kabupaten Alor (Format SAKTI).</p>
               </div>
               <div class="operator-controls hidden flex flex-wrap gap-2">
                 <button onclick="tambahBarangManual()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Satuan</button>
@@ -233,15 +229,15 @@
               </div>
             </div>
 
-            <!-- Tabel Katalog Format BPS -->
+            <!-- Tabel Format BPS / SAKTI -->
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse border border-slate-200">
                 <thead>
-                  <tr class="bg-slate-100 text-slate-700 uppercase">
-                    <th class="py-2.5 px-3 border border-slate-200 w-28">Kd Brng</th>
-                    <th class="py-2.5 px-3 border border-slate-200 w-36">Kd Barang</th>
-                    <th class="py-2.5 px-3 border border-slate-200 w-28">Satuan</th>
-                    <th class="py-2.5 px-3 border border-slate-200">Deskripsi</th>
+                  <tr class="bg-slate-100 text-slate-700 uppercase font-semibold">
+                    <th class="py-2.5 px-3 border border-slate-200 w-28 text-center">Kd Brng</th>
+                    <th class="py-2.5 px-3 border border-slate-200 w-36 text-center">Kd Barang</th>
+                    <th class="py-2.5 px-3 border border-slate-200 w-28 text-center">Satuan</th>
+                    <th class="py-2.5 px-3 border border-slate-200">Deskripsi Barang</th>
                   </tr>
                 </thead>
                 <tbody id="tblKatalog" class="divide-y divide-slate-100">
@@ -858,7 +854,7 @@
       loadAllData();
     }
 
-    // Excel Massal Handler (Kd Brng, Kd Barang, Satuan, Deskripsi)
+    // Excel Parser yang fleksibel (Membaca format resmi tabel referensi SAKTI BPS)
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -869,34 +865,76 @@
           const data = new Uint8Array(evt.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet);
-
-          if (rows.length === 0) {
+          
+          // Konversi sheet ke array 2 dimensi (AOA)
+          const aoa = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+          if (!aoa || aoa.length === 0) {
             alert("File Excel kosong!");
             return;
           }
 
-          // Format kolom: Kd Brng, Kd Barang, Satuan, Deskripsi
-          const insertData = rows.map(r => ({
-            kd_brng: String(r['Kd Brng'] || r['KD BRNG'] || r['kd_brng'] || r['Kd_Brng'] || '').trim(),
-            kd_barang: String(r['Kd Barang'] || r['KD BARANG'] || r['kd_barang'] || r['Kd_Barang'] || '').trim(),
-            kode_barang: String(r['Kd Barang'] || r['KD BARANG'] || r['kd_barang'] || '').trim(),
-            satuan: String(r['Satuan'] || r['SATUAN'] || r['satuan'] || 'Pcs').trim(),
-            deskripsi: String(r['Deskripsi'] || r['DESKRIPSI'] || r['deskripsi'] || r['Nama Barang'] || '').trim(),
-            nama_barang: String(r['Deskripsi'] || r['DESKRIPSI'] || r['deskripsi'] || r['Nama Barang'] || '').trim(),
-            stok_tersedia: parseInt(r['Stok'] || r['Jumlah'] || 0)
-          })).filter(x => x.kd_barang && x.deskripsi);
+          // Cari baris header yang memuat 'Kd Barang' atau 'Kode Barang' atau 'Deskripsi'
+          let headerRowIndex = -1;
+          for (let i = 0; i < Math.min(10, aoa.length); i++) {
+            const rowStr = (aoa[i] || []).join(' ').toLowerCase();
+            if (rowStr.includes('kode') || rowStr.includes('kd') || rowStr.includes('deskripsi') || rowStr.includes('nama')) {
+              headerRowIndex = i;
+              break;
+            }
+          }
 
+          if (headerRowIndex === -1) {
+            alert("Format tabel tidak dikenali. Pastikan terdapat kolom: Kd Brng, Kd Barang / Kode Barang Lengkap, Deskripsi, Satuan.");
+            return;
+          }
+
+          const headers = aoa[headerRowIndex].map(h => String(h || '').trim().toLowerCase());
+          
+          // Deteksi indeks kolom
+          const idxKdBrng = headers.findIndex(h => h.includes('kd brng') || h.includes('sub barang') || h.includes('sub'));
+          const idxKdBarang = headers.findIndex(h => h.includes('kd barang') || h.includes('kelompok') || h.includes('lengkap') || h.includes('kode barang'));
+          const idxDeskripsi = headers.findIndex(h => h.includes('deskripsi') || h.includes('nama'));
+          const idxSatuan = headers.findIndex(h => h.includes('satuan'));
+
+          const insertData = [];
+
+          for (let r = headerRowIndex + 1; r < aoa.length; r++) {
+            const row = aoa[r];
+            if (!row || row.length === 0) continue;
+
+            const kdBrng = String(row[idxKdBrng] || '').trim();
+            const kdBarang = String(row[idxKdBarang] || '').trim();
+            const deskripsi = String(row[idxDeskripsi] || '').trim();
+            const satuan = String(row[idxSatuan] || 'Pcs').trim();
+
+            if (deskripsi && (kdBarang || kdBrng)) {
+              insertData.push({
+                kd_brng: kdBrng || '-',
+                kd_barang: kdBarang || '-',
+                kode_barang: kdBarang || '-',
+                deskripsi: deskripsi,
+                nama_barang: deskripsi,
+                satuan: satuan
+              });
+            }
+          }
+
+          if (insertData.length === 0) {
+            alert("Tidak ada baris data barang yang berhasil dibaca.");
+            return;
+          }
+
+          // Simpan / update ke database Supabase
           const { error } = await supabaseClient.from('master_barang').upsert(insertData, { onConflict: 'kd_barang,kd_brng' });
           if (error) {
-            // Fallback insert jika index unik belum dibuat
             await supabaseClient.from('master_barang').insert(insertData);
           }
 
-          alert(`Berhasil mengunggah ${insertData.length} data barang dari Excel!`);
+          alert(`Berhasil mengunggah dan memperbarui ${insertData.length} data barang persediaan!`);
           loadAllData();
         } catch (err) {
-          alert("Gagal membaca file Excel. Pastikan nama header kolom persis: Kd Brng, Kd Barang, Satuan, Deskripsi");
+          console.error(err);
+          alert("Terjadi kesalahan saat memproses file Excel.");
         }
       };
       reader.readAsArrayBuffer(file);
@@ -924,7 +962,6 @@
     }
 
     async function loadAllData() {
-      // 1. Katalog Barang
       const { data: barang } = await supabaseClient.from('master_barang').select('*').order('kd_barang');
       masterBarangCache = barang || [];
       document.getElementById('statBarang').innerText = masterBarangCache.length;
@@ -938,10 +975,8 @@
         </tr>
       `).join('') || '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada katalog barang.</td></tr>';
 
-      // 2. Dropdown Kartu
       document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.deskripsi || b.nama_barang} (${b.kd_barang || b.kode_barang})</option>`).join('');
 
-      // 3. Opname
       const { data: opname } = await supabaseClient.from('opname_fisik').select('*, master_barang(deskripsi, nama_barang)').order('id', { ascending: false });
       document.getElementById('tblOpname').innerHTML = (opname || []).map(o => `
         <tr class="hover:bg-slate-50">
@@ -955,7 +990,6 @@
         </tr>
       `).join('') || '<tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname.</td></tr>';
 
-      // 4. Riwayat Dokumen
       const { data: riwayat } = await supabaseClient.from('riwayat_dokumen_persediaan').select('*').order('id', { ascending: false });
       document.getElementById('statDokumen').innerText = riwayat ? riwayat.length : 0;
       document.getElementById('tblRiwayatDokumen').innerHTML = (riwayat || []).map(r => `
@@ -970,13 +1004,11 @@
         </tr>
       `).join('') || '<tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada riwayat dokumen.</td></tr>';
 
-      // 5. BMN
       const { data: bmn } = await supabaseClient.from('arsip_bmn').select('*').order('created_at', { ascending: false });
       bmnCache = bmn || [];
       document.getElementById('statBMN').innerText = bmnCache.length;
       filterBMNTabel(document.getElementById('bmnFilterKat').value);
 
-      // 6. Users (Admin)
       if (loggedInUser && loggedInUser.role === 'admin') {
         const { data: users } = await supabaseClient.from('app_users').select('*').order('nama_lengkap');
         document.getElementById('tblUsers').innerHTML = (users || []).map(u => `
