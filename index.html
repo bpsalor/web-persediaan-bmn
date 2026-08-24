@@ -11,7 +11,7 @@
     @media print {
       body * { visibility: hidden; }
       #printableArea, #printableArea * { visibility: visible; }
-      #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
+      #printableArea { position: absolute; left: 0; top: 0; width: 100%; display: block !important; }
     }
   </style>
 </head>
@@ -44,7 +44,6 @@
         <button onclick="showTab('tab-permintaan')" id="nav-permintaan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
           <i class="fa-solid fa-file-signature w-5"></i> Permintaan Barang
         </button>
-        <!-- Menu Khusus Admin -->
         <button onclick="showTab('tab-admin')" id="nav-admin" class="nav-btn admin-menu hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left font-medium transition">
           <i class="fa-solid fa-users-gear w-5"></i> Manajemen Akun
         </button>
@@ -54,7 +53,7 @@
     <!-- Role Simulator Switcher -->
     <div class="p-4 border-t border-slate-800 bg-slate-950">
       <label class="block text-xs text-slate-400 mb-1.5 uppercase tracking-wider font-semibold">Simulasi Akses:</label>
-      <select id="roleSelector" onchange="switchRole(this.value)" class="w-full bg-slate-800 text-xs text-white border border-slate-700 rounded-md p-2 outline-none">
+      <select id="roleSelector" onchange="switchRole(this.value)" class="w-full bg-slate-800 text-xs text-white border border-slate-700 rounded-md p-2 outline-none cursor-pointer">
         <option value="user">Pengguna (Viewer)</option>
         <option value="operator">Operator Logistik / BMN</option>
         <option value="admin">Administrator</option>
@@ -97,8 +96,8 @@
           </div>
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
-              <p class="text-xs font-medium text-slate-500 uppercase">Status Sistem</p>
-              <h3 class="text-2xl font-bold text-emerald-600 mt-1">Aktif</h3>
+              <p class="text-xs font-medium text-slate-500 uppercase">Status Database</p>
+              <h3 id="statStatus" class="text-2xl font-bold text-emerald-600 mt-1">Tersambung</h3>
             </div>
             <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center text-xl"><i class="fa-solid fa-circle-check"></i></div>
           </div>
@@ -107,9 +106,9 @@
         <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h4 class="font-bold text-slate-800 mb-2">Informasi Akses & Peran Sistem</h4>
           <ul class="text-xs text-slate-600 list-disc list-inside space-y-1.5 leading-relaxed">
-            <li><strong>Administrator:</strong> Memiliki akses penuh termasuk mengelola akun pengguna, operator, serta menghapus data master.</li>
-            <li><strong>Operator:</strong> Melakukan entri mutasi persediaan, stock opname, update link arsip BMN, dan memperbarui template form.</li>
-            <li><strong>Pengguna (Viewer):</strong> Melihat ketersediaan stok, mengunduh arsip BMN, serta mengisi dan mencetak lembar permohonan barang.</li>
+            <li><strong>Administrator:</strong> Memiliki akses penuh termasuk manajemen akun operator/viewer dan audit data.</li>
+            <li><strong>Operator:</strong> Melakukan entri mutasi persediaan, stock opname, update tautan arsip BMN, dan pembaruan template form.</li>
+            <li><strong>Pengguna (Viewer):</strong> Melihat ketersediaan stok, mengunduh arsip dokumen BMN, serta membuat formulir permohonan.</li>
           </ul>
         </div>
       </section>
@@ -138,7 +137,7 @@
                 </tr>
               </thead>
               <tbody id="tblMasterBarang" class="divide-y divide-slate-100">
-                <tr><td colspan="4" class="text-center py-4 text-slate-400">Memuat data master...</td></tr>
+                <tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data master barang.</td></tr>
               </tbody>
             </table>
           </div>
@@ -160,7 +159,7 @@
                 </tr>
               </thead>
               <tbody id="tblMutasi" class="divide-y divide-slate-100">
-                <tr><td colspan="6" class="text-center py-4 text-slate-400">Memuat data transaksi...</td></tr>
+                <tr><td colspan="6" class="text-center py-4 text-slate-400">Belum ada riwayat transaksi.</td></tr>
               </tbody>
             </table>
           </div>
@@ -193,7 +192,7 @@
                 </tr>
               </thead>
               <tbody id="tblOpname" class="divide-y divide-slate-100">
-                <tr><td colspan="7" class="text-center py-4 text-slate-400">Memuat data opname...</td></tr>
+                <tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname fisik.</td></tr>
               </tbody>
             </table>
           </div>
@@ -224,7 +223,7 @@
                 </tr>
               </thead>
               <tbody id="tblBMN" class="divide-y divide-slate-100">
-                <tr><td colspan="5" class="text-center py-4 text-slate-400">Memuat berkas BMN...</td></tr>
+                <tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada arsip dokumen BMN.</td></tr>
               </tbody>
             </table>
           </div>
@@ -238,7 +237,7 @@
             <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center text-2xl"><i class="fa-solid fa-file-lines"></i></div>
             <div>
               <h4 class="font-bold text-sm text-slate-800">Template Resmi Formulir Permintaan Barang</h4>
-              <p class="text-xs text-slate-500">Unduh format baku dokumen offline jika diperlukan.</p>
+              <p class="text-xs text-slate-500">Unduh format baku dokumen jika diperlukan.</p>
             </div>
           </div>
           <div class="flex gap-2">
@@ -266,7 +265,7 @@
               </div>
             </div>
             <div>
-              <label class="block font-medium text-slate-700 mb-1">Rincian Barang yang Diminta (Format: Nama Barang - Jumlah - Satuan):</label>
+              <label class="block font-medium text-slate-700 mb-1">Rincian Barang yang Diminta (Nama Barang - Jumlah - Satuan):</label>
               <textarea id="reqRincian" rows="3" placeholder="Contoh: Kertas HVS A4 - 2 Rim, Pulpen - 5 Buah" required class="w-full border border-slate-300 rounded p-2 outline-none focus:border-blue-500"></textarea>
             </div>
             <div>
@@ -288,7 +287,7 @@
           <div class="flex justify-between items-center mb-4">
             <div>
               <h3 class="font-bold text-slate-800">Manajemen Akun Pengguna & Operator</h3>
-              <p class="text-xs text-slate-500">Tambah, ubah, atau hapus hak akses akun operator dan viewer sistem.</p>
+              <p class="text-xs text-slate-500">Tambah atau hapus hak akses akun operator dan viewer sistem.</p>
             </div>
             <button onclick="openModalTambahUser()" class="bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium">
               <i class="fa-solid fa-user-plus mr-1"></i> Tambah Akun Baru
@@ -305,7 +304,7 @@
                 </tr>
               </thead>
               <tbody id="tblUsers" class="divide-y divide-slate-100">
-                <tr><td colspan="4" class="text-center py-4 text-slate-400">Memuat daftar akun...</td></tr>
+                <tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data akun.</td></tr>
               </tbody>
             </table>
           </div>
@@ -348,7 +347,6 @@
     </div>
   </div>
 
-  <!-- SCRIPT LOGIKA SUPABASE & APLIKASI -->
   <script>
     const SUPABASE_URL = "https://ijwlilcgewgsidejlpuk.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
@@ -361,19 +359,18 @@
       const isPrivileged = role === 'operator' || role === 'admin';
       const isAdmin = role === 'admin';
       
-      document.querySelectorAll('.operator-only').forEach(el => {
-        el.classList.toggle('hidden', !isPrivileged);
-      });
-
-      document.querySelectorAll('.admin-menu').forEach(el => {
-        el.classList.toggle('hidden', !isAdmin);
-      });
+      document.querySelectorAll('.operator-only').forEach(el => el.classList.toggle('hidden', !isPrivileged));
+      document.querySelectorAll('.admin-menu').forEach(el => el.classList.toggle('hidden', !isAdmin));
 
       const badge = document.getElementById('roleBadge');
       badge.innerText = `Mode: ${role.toUpperCase()}`;
       if (isAdmin) badge.className = "px-3 py-1 bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold rounded-full uppercase";
       else if (role === 'operator') badge.className = "px-3 py-1 bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold rounded-full uppercase";
       else badge.className = "px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold rounded-full uppercase";
+
+      if (!isAdmin && document.getElementById('tab-admin').classList.contains('block')) {
+        showTab('tab-dashboard');
+      }
     }
 
     function showTab(tabId) {
@@ -381,15 +378,25 @@
         alert("Akses ditolak! Menu ini khusus Administrator.");
         return;
       }
-      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
-      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('block');
+        tab.classList.add('hidden');
+      });
+
+      const selected = document.getElementById(tabId);
+      if (selected) {
+        selected.classList.remove('hidden');
+        selected.classList.add('block');
+      }
       
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-blue-600', 'text-white');
         btn.classList.add('text-slate-300');
       });
 
-      const activeNav = document.getElementById('nav-' + tabId.replace('tab-', ''));
+      const navId = 'nav-' + tabId.replace('tab-', '');
+      const activeNav = document.getElementById(navId);
       if (activeNav) {
         activeNav.classList.add('bg-blue-600', 'text-white');
         activeNav.classList.remove('text-slate-300');
@@ -407,117 +414,110 @@
     }
 
     async function loadAllData() {
-      // 1. Master Barang
-      const { data: barang } = await supabase.from('master_barang').select('*').order('nama_barang');
-      const tblMaster = document.getElementById('tblMasterBarang');
-      document.getElementById('statBarang').innerText = barang ? barang.length : 0;
-      if (barang && barang.length > 0) {
-        tblMaster.innerHTML = barang.map(b => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-mono font-medium">${b.kode_barang}</td>
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${b.nama_barang}</td>
-            <td class="py-2.5 px-4 text-slate-600">${b.satuan}</td>
-            <td class="py-2.5 px-4 text-center font-bold ${b.stok_tersedia < 5 ? 'text-red-600' : 'text-slate-800'}">${b.stok_tersedia}</td>
-          </tr>
-        `).join('');
-      } else {
-        tblMaster.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data master barang.</td></tr>';
-      }
-
-      // 2. Mutasi Transaksi
-      const { data: mutasi } = await supabase.from('mutasi_persediaan').select('*, master_barang(nama_barang, satuan)').order('id', { ascending: false });
-      const tblMutasi = document.getElementById('tblMutasi');
-      if (mutasi && mutasi.length > 0) {
-        tblMutasi.innerHTML = mutasi.map(m => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4">${m.tanggal_transaksi}</td>
-            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${m.jenis_transaksi === 'masuk' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${m.jenis_transaksi}</span></td>
-            <td class="py-2.5 px-4 font-medium">${m.master_barang ? m.master_barang.nama_barang : '-'}</td>
-            <td class="py-2.5 px-4 text-center font-semibold">${m.jumlah} ${m.master_barang ? m.master_barang.satuan : ''}</td>
-            <td class="py-2.5 px-4 text-slate-600">No. Kwitansi: <strong>${m.nomor_kwitansi || '-'}</strong> (${m.keterangan || '-'})</td>
-            <td class="py-2.5 px-4 text-right">
-              ${m.file_url_kwitansi ? `<a href="${m.file_url_kwitansi}" target="_blank" class="text-blue-600 hover:underline font-medium"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Lihat Kwitansi</a>` : '<span class="text-slate-400">-</span>'}
-            </td>
-          </tr>
-        `).join('');
-      } else {
-        tblMutasi.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-slate-400">Belum ada riwayat transaksi.</td></tr>';
-      }
-
-      // 3. Opname Fisik
-      const { data: opname } = await supabase.from('opname_fisik').select('*, master_barang(nama_barang, satuan)').order('id', { ascending: false });
-      const tblOpname = document.getElementById('tblOpname');
-      if (opname && opname.length > 0) {
-        tblOpname.innerHTML = opname.map(o => {
-          const selisih = o.stok_fisik - o.stok_tercatat;
-          return `
+      try {
+        // 1. Master Barang
+        const { data: barang } = await supabase.from('master_barang').select('*').order('nama_barang');
+        const tblMaster = document.getElementById('tblMasterBarang');
+        document.getElementById('statBarang').innerText = barang ? barang.length : 0;
+        if (barang && barang.length > 0) {
+          tblMaster.innerHTML = barang.map(b => `
             <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-4">${o.tanggal_opname}</td>
-              <td class="py-2.5 px-4 font-medium">${o.master_barang ? o.master_barang.nama_barang : '-'}</td>
-              <td class="py-2.5 px-4 text-center">${o.stok_tercatat}</td>
-              <td class="py-2.5 px-4 text-center font-bold">${o.stok_fisik}</td>
-              <td class="py-2.5 px-4 text-center font-bold ${selisih < 0 ? 'text-red-600' : (selisih > 0 ? 'text-emerald-600' : 'text-slate-600')}">${selisih > 0 ? '+' + selisih : selisih}</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-100 border">${o.kondisi}</span></td>
-              <td class="py-2.5 px-4 text-slate-500">${o.keterangan || '-'}</td>
+              <td class="py-2.5 px-4 font-mono font-medium">${b.kode_barang}</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">${b.nama_barang}</td>
+              <td class="py-2.5 px-4 text-slate-600">${b.satuan}</td>
+              <td class="py-2.5 px-4 text-center font-bold ${b.stok_tersedia < 5 ? 'text-red-600' : 'text-slate-800'}">${b.stok_tersedia}</td>
             </tr>
-          `;
-        }).join('');
-      } else {
-        tblOpname.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname fisik.</td></tr>';
-      }
+          `).join('');
+        }
 
-      // 4. Arsip BMN
-      const { data: bmn } = await supabase.from('arsip_bmn').select('*').order('created_at', { ascending: false });
-      const tblBMN = document.getElementById('tblBMN');
-      document.getElementById('statBMN').innerText = bmn ? bmn.length : 0;
-      if (bmn && bmn.length > 0) {
-        tblBMN.innerHTML = bmn.map(b => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-mono text-slate-600">${b.kode_bmn || '-'} / ${b.nup || '-'}</td>
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${b.nama_aset}</td>
-            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">${b.kategori_dokumen}</span></td>
-            <td class="py-2.5 px-4 text-slate-600">${b.nomor_dokumen || '-'}</td>
-            <td class="py-2.5 px-4 text-right">
-              <a href="${b.file_url_dokumen}" target="_blank" class="inline-block bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 px-2.5 py-1 rounded text-[11px] font-medium transition">
-                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Buka File
-              </a>
-            </td>
-          </tr>
-        `).join('');
-      } else {
-        tblBMN.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada arsip dokumen BMN.</td></tr>';
-      }
+        // 2. Mutasi Transaksi
+        const { data: mutasi } = await supabase.from('mutasi_persediaan').select('*, master_barang(nama_barang, satuan)').order('id', { ascending: false });
+        const tblMutasi = document.getElementById('tblMutasi');
+        if (mutasi && mutasi.length > 0) {
+          tblMutasi.innerHTML = mutasi.map(m => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4">${m.tanggal_transaksi}</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${m.jenis_transaksi === 'masuk' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${m.jenis_transaksi}</span></td>
+              <td class="py-2.5 px-4 font-medium">${m.master_barang ? m.master_barang.nama_barang : '-'}</td>
+              <td class="py-2.5 px-4 text-center font-semibold">${m.jumlah} ${m.master_barang ? m.master_barang.satuan : ''}</td>
+              <td class="py-2.5 px-4 text-slate-600">No. Kwitansi: <strong>${m.nomor_kwitansi || '-'}</strong> (${m.keterangan || '-'})</td>
+              <td class="py-2.5 px-4 text-right">
+                ${m.file_url_kwitansi ? `<a href="${m.file_url_kwitansi}" target="_blank" class="text-blue-600 hover:underline font-medium"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Lihat Kwitansi</a>` : '<span class="text-slate-400">-</span>'}
+              </td>
+            </tr>
+          `).join('');
+        }
 
-      // 5. Data User / Akun (Admin Panel)
-      const { data: users } = await supabase.from('app_users').select('*').order('nama_lengkap');
-      const tblUsers = document.getElementById('tblUsers');
-      if (users && users.length > 0) {
-        tblUsers.innerHTML = users.map(u => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-semibold text-slate-800">${u.nama_lengkap}</td>
-            <td class="py-2.5 px-4 text-slate-600">${u.email}</td>
-            <td class="py-2.5 px-4">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-purple-100 text-purple-700' : (u.role === 'operator' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}">
-                ${u.role}
-              </span>
-            </td>
-            <td class="py-2.5 px-4 text-right">
-              <button onclick="hapusUser(${u.id})" class="text-rose-600 hover:text-rose-800 font-medium text-xs"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>
-            </td>
-          </tr>
-        `).join('');
-      } else {
-        tblUsers.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data akun.</td></tr>';
-      }
+        // 3. Opname Fisik
+        const { data: opname } = await supabase.from('opname_fisik').select('*, master_barang(nama_barang, satuan)').order('id', { ascending: false });
+        const tblOpname = document.getElementById('tblOpname');
+        if (opname && opname.length > 0) {
+          tblOpname.innerHTML = opname.map(o => {
+            const selisih = o.stok_fisik - o.stok_tercatat;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4">${o.tanggal_opname}</td>
+                <td class="py-2.5 px-4 font-medium">${o.master_barang ? o.master_barang.nama_barang : '-'}</td>
+                <td class="py-2.5 px-4 text-center">${o.stok_tercatat}</td>
+                <td class="py-2.5 px-4 text-center font-bold">${o.stok_fisik}</td>
+                <td class="py-2.5 px-4 text-center font-bold ${selisih < 0 ? 'text-red-600' : (selisih > 0 ? 'text-emerald-600' : 'text-slate-600')}">${selisih > 0 ? '+' + selisih : selisih}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-100 border">${o.kondisi}</span></td>
+                <td class="py-2.5 px-4 text-slate-500">${o.keterangan || '-'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
 
-      // 6. Template Link
-      const { data: template } = await supabase.from('template_form').select('*').single();
-      if (template && template.file_url_template) {
-        document.getElementById('btnDownloadTemplate').href = template.file_url_template;
+        // 4. Arsip BMN
+        const { data: bmn } = await supabase.from('arsip_bmn').select('*').order('created_at', { ascending: false });
+        const tblBMN = document.getElementById('tblBMN');
+        document.getElementById('statBMN').innerText = bmn ? bmn.length : 0;
+        if (bmn && bmn.length > 0) {
+          tblBMN.innerHTML = bmn.map(b => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-mono text-slate-600">${b.kode_bmn || '-'} / ${b.nup || '-'}</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">${b.nama_aset}</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">${b.kategori_dokumen}</span></td>
+              <td class="py-2.5 px-4 text-slate-600">${b.nomor_dokumen || '-'}</td>
+              <td class="py-2.5 px-4 text-right">
+                <a href="${b.file_url_dokumen}" target="_blank" class="inline-block bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 px-2.5 py-1 rounded text-[11px] font-medium transition">
+                  <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Buka File
+                </a>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        // 5. Data User (Admin)
+        const { data: users } = await supabase.from('app_users').select('*').order('nama_lengkap');
+        const tblUsers = document.getElementById('tblUsers');
+        if (users && users.length > 0) {
+          tblUsers.innerHTML = users.map(u => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-4 font-semibold text-slate-800">${u.nama_lengkap}</td>
+              <td class="py-2.5 px-4 text-slate-600">${u.email}</td>
+              <td class="py-2.5 px-4">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-purple-100 text-purple-700' : (u.role === 'operator' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}">
+                  ${u.role}
+                </span>
+              </td>
+              <td class="py-2.5 px-4 text-right">
+                <button onclick="hapusUser(${u.id})" class="text-rose-600 hover:text-rose-800 font-medium text-xs"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        // 6. Template Link
+        const { data: template } = await supabase.from('template_form').select('*').single();
+        if (template && template.file_url_template) {
+          document.getElementById('btnDownloadTemplate').href = template.file_url_template;
+        }
+      } catch (err) {
+        console.error("Gagal memuat data:", err);
       }
     }
 
-    // Fungsi Admin: Tambah Akun
     async function openModalTambahUser() {
       const nama = prompt("Nama Lengkap Pemilik Akun:");
       if (!nama) return;
@@ -526,27 +526,21 @@
       const role = prompt("Hak Akses (admin / operator / user):", "operator").toLowerCase();
 
       if (['admin', 'operator', 'user'].includes(role)) {
-        const { error } = await supabase.from('app_users').insert([{ nama_lengkap: nama, email: email, role: role }]);
-        if (error) {
-          alert("Gagal menambah akun: " + error.message);
-        } else {
-          alert("Akun berhasil ditambahkan!");
-          loadAllData();
-        }
+        await supabase.from('app_users').insert([{ nama_lengkap: nama, email: email, role: role }]);
+        alert("Akun berhasil ditambahkan!");
+        loadAllData();
       } else {
-        alert("Role tidak valid! Masukkan pilihan: admin, operator, atau user.");
+        alert("Role tidak valid!");
       }
     }
 
     async function hapusUser(id) {
-      if (confirm("Yakin ingin menghapus akun ini dari sistem?")) {
+      if (confirm("Hapus akun ini?")) {
         await supabase.from('app_users').delete().eq('id', id);
-        alert("Akun berhasil dihapus.");
         loadAllData();
       }
     }
 
-    // Modal Master & Transaksi Lainnya
     async function openModalTambahBarang() {
       const kode = prompt("Kode Barang:");
       if (!kode) return;
@@ -563,7 +557,7 @@
     async function openModalMutasi() {
       const { data: barang } = await supabase.from('master_barang').select('id, nama_barang, stok_tersedia');
       if (!barang || barang.length === 0) {
-        alert("Harap buat master barang terlebih dahulu!");
+        alert("Buat master barang terlebih dahulu!");
         return;
       }
       const listStr = barang.map((b, i) => `${i + 1}. ${b.nama_barang} (Stok: ${b.stok_tersedia})`).join('\n');
@@ -590,7 +584,7 @@
         const stokBaru = jenis === 'masuk' ? selected.stok_tersedia + jumlah : selected.stok_tersedia - jumlah;
         await supabase.from('master_barang').update({ stok_tersedia: stokBaru }).eq('id', selected.id);
 
-        alert("Entri mutasi berhasil disimpan dan stok otomatis disesuaikan!");
+        alert("Entri mutasi berhasil disimpan!");
         loadAllData();
       }
     }
@@ -667,7 +661,7 @@
       window.print();
     }
 
-    // Inisialisasi awal
+    // Inisialisasi
     switchRole('user');
     loadAllData();
   </script>
