@@ -16,265 +16,297 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 font-sans text-slate-800 flex h-screen overflow-hidden">
+<body class="bg-slate-100 font-sans text-slate-800 h-screen overflow-hidden">
 
-  <!-- Sidebar Navigasi -->
-  <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl flex-shrink-0">
-    <div>
-      <div class="p-5 border-b border-slate-800">
-        <h1 class="font-bold text-base tracking-wide text-white">SIM-BMN</h1>
-        <p class="text-xs text-slate-400">BPS Kabupaten Alor</p>
+  <!-- ================= HALAMAN LOGIN ================= -->
+  <div id="loginScreen" class="fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+      <div class="text-center mb-8">
+        <div class="w-14 h-14 bg-blue-600 text-white rounded-xl mx-auto flex items-center justify-center text-2xl font-bold mb-3 shadow-lg">📦</div>
+        <h2 class="text-xl font-extrabold text-slate-800">SIM-BMN & Persediaan</h2>
+        <p class="text-xs text-slate-500 mt-1">BPS Kabupaten Alor</p>
       </div>
-      
-      <nav class="p-4 space-y-1.5 text-sm font-medium">
-        <button type="button" onclick="switchTab('tab-dashboard', this)" class="nav-item w-full px-3 py-2.5 rounded-lg bg-blue-600 text-white text-left transition cursor-pointer">
-          📊 Dashboard
-        </button>
-        <button type="button" onclick="switchTab('tab-persediaan', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
-          📦 Persediaan & Mutasi
-        </button>
-        <button type="button" onclick="switchTab('tab-opname', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
-          📋 Opname Fisik
-        </button>
-        <button type="button" onclick="switchTab('tab-bmn', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
-          🏛️ Arsip Digital BMN
-        </button>
-        <button type="button" onclick="switchTab('tab-permintaan', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
-          📝 Permintaan Barang
-        </button>
-        <button type="button" id="navAdminBtn" onclick="switchTab('tab-admin', this)" class="nav-item hidden w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
-          ⚙️ Manajemen Akun
-        </button>
-      </nav>
-    </div>
 
-    <!-- Role Simulator -->
-    <div class="p-4 border-t border-slate-800 bg-slate-950">
-      <label class="block text-xs text-slate-400 mb-1.5 uppercase font-bold">Pilih Hak Akses:</label>
-      <select id="roleSelector" onchange="changeRole(this.value)" class="w-full bg-slate-800 text-xs text-white border border-slate-700 rounded p-2 outline-none cursor-pointer">
-        <option value="user">Pengguna (Viewer)</option>
-        <option value="operator">Operator BMN / Logistik</option>
-        <option value="admin">Administrator</option>
-      </select>
-    </div>
-  </aside>
+      <form onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">Alamat Email:</label>
+          <input type="email" id="loginEmail" required placeholder="nama@bps.go.id" class="w-full border border-slate-300 rounded-lg p-3 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">Password:</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full border border-slate-300 rounded-lg p-3 outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+        </div>
+        
+        <p id="loginError" class="text-rose-600 text-xs font-semibold hidden text-center"></p>
 
-  <!-- Konten Utama -->
-  <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50">
-    <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+        <button type="submit" id="btnLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition shadow-md">
+          Masuk ke Portal
+        </button>
+      </form>
+
+      <div class="mt-6 p-3 bg-slate-50 rounded-lg border text-[11px] text-slate-500">
+        <p><strong>Akun Admin Default:</strong></p>
+        <p>Email: <code class="text-blue-600">admin.alor@bps.go.id</code></p>
+        <p>Password: <code class="text-blue-600">adminpassword123</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APLIKASI UTAMA (SETELAH LOGIN) ================= -->
+  <div id="mainApp" class="hidden flex h-screen w-full">
+    <!-- Sidebar Navigasi -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl flex-shrink-0">
       <div>
-        <h2 id="headerTitle" class="text-xl font-bold text-slate-800">Dashboard Ringkasan</h2>
-        <p class="text-xs text-slate-500">Sistem Logistik Persediaan dan Penatausahaan BMN</p>
+        <div class="p-5 border-b border-slate-800">
+          <h1 class="font-bold text-base tracking-wide text-white">SIM-BMN</h1>
+          <p class="text-xs text-slate-400">BPS Kabupaten Alor</p>
+        </div>
+        
+        <nav class="p-4 space-y-1.5 text-sm font-medium">
+          <button type="button" onclick="switchTab('tab-dashboard', this)" class="nav-item w-full px-3 py-2.5 rounded-lg bg-blue-600 text-white text-left transition cursor-pointer">
+            📊 Dashboard
+          </button>
+          <button type="button" onclick="switchTab('tab-persediaan', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+            📦 Persediaan & Mutasi
+          </button>
+          <button type="button" onclick="switchTab('tab-opname', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+            📋 Opname Fisik
+          </button>
+          <button type="button" onclick="switchTab('tab-bmn', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+            🏛️ Arsip Digital BMN
+          </button>
+          <button type="button" onclick="switchTab('tab-permintaan', this)" class="nav-item w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+            📝 Permintaan Barang
+          </button>
+          <button type="button" id="navAdminBtn" onclick="switchTab('tab-admin', this)" class="nav-item hidden w-full px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-left transition cursor-pointer">
+            ⚙️ Manajemen Akun
+          </button>
+        </nav>
       </div>
-      <span id="roleBadge" class="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full uppercase">Mode: PENGGUNA</span>
-    </header>
 
-    <div class="p-8 space-y-6 max-w-7xl mx-auto w-full">
+      <!-- Info User & Tombol Keluar -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950">
+        <div class="mb-3">
+          <p id="userDisplayName" class="text-xs font-bold text-white truncate">-</p>
+          <p id="userDisplayRole" class="text-[10px] text-blue-400 font-bold uppercase">-</p>
+        </div>
+        <button onclick="handleLogout()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2 rounded transition">
+          🚪 Keluar (Logout)
+        </button>
+      </div>
+    </aside>
 
-      <!-- TAB 1: DASHBOARD -->
-      <section id="tab-dashboard" class="content-panel block space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Konten Utama -->
+    <main class="flex-1 flex flex-col overflow-y-auto bg-slate-50">
+      <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+        <div>
+          <h2 id="headerTitle" class="text-xl font-bold text-slate-800">Dashboard Ringkasan</h2>
+          <p class="text-xs text-slate-500">Sistem Logistik Persediaan dan Penatausahaan BMN</p>
+        </div>
+        <span id="roleBadge" class="px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full uppercase">Mode: PENGGUNA</span>
+      </header>
+
+      <div class="p-8 space-y-6 max-w-7xl mx-auto w-full">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="content-panel block space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Total Jenis Barang</p>
+              <h3 id="statBarang" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Total Berkas BMN</p>
+              <h3 id="statBMN" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500 uppercase">Sistem Portal</p>
+              <h3 class="text-3xl font-bold text-emerald-600 mt-2">Siap</h3>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PERSEDIAAN & MUTASI -->
+        <section id="tab-persediaan" class="content-panel hidden space-y-6">
           <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Total Jenis Barang</p>
-            <h3 id="statBarang" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
-          </div>
-          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Total Berkas BMN</p>
-            <h3 id="statBMN" class="text-3xl font-bold text-slate-800 mt-2">0</h3>
-          </div>
-          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs font-semibold text-slate-500 uppercase">Sistem Portal</p>
-            <h3 class="text-3xl font-bold text-emerald-600 mt-2">Siap</h3>
-          </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h4 class="font-bold text-slate-800 mb-2">Panduan Penggunaan</h4>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Gunakan menu di sidebar kiri untuk beralih antar fitur. Jika ingin menambah data atau mengelola dokumen, ubah <strong>Pilih Hak Akses</strong> di kiri bawah ke <strong>Operator</strong> atau <strong>Administrator</strong>.
-          </p>
-        </div>
-      </section>
-
-      <!-- TAB 2: PERSEDIAAN & MUTASI -->
-      <section id="tab-persediaan" class="content-panel hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-center mb-4">
-            <div>
-              <h3 class="font-bold text-slate-800">Master Data Stok Barang</h3>
-              <p class="text-xs text-slate-500">Daftar barang dan sisa saldo fisik di gudang.</p>
-            </div>
-            <div class="operator-controls hidden flex gap-2">
-              <button onclick="tambahMasterBarang()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Master Barang</button>
-              <button onclick="tambahMutasi()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">🔄 Entri Mutasi / Kwitansi</button>
-            </div>
-          </div>
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                <th class="py-3 px-4">Kode Barang</th>
-                <th class="py-3 px-4">Nama Barang</th>
-                <th class="py-3 px-4">Satuan</th>
-                <th class="py-3 px-4 text-center">Stok Tersedia</th>
-              </tr>
-            </thead>
-            <tbody id="tblMasterBarang" class="divide-y divide-slate-100">
-              <tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data master barang.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-1">Riwayat Transaksi & Kwitansi</h3>
-          <p class="text-xs text-slate-500 mb-4">Catatan mutasi masuk dan keluar.</p>
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                <th class="py-3 px-4">Tanggal</th>
-                <th class="py-3 px-4">Jenis</th>
-                <th class="py-3 px-4">Barang</th>
-                <th class="py-3 px-4 text-center">Volume</th>
-                <th class="py-3 px-4">Keterangan / Kwitansi</th>
-                <th class="py-3 px-4 text-right">Tautan Berkas</th>
-              </tr>
-            </thead>
-            <tbody id="tblMutasi" class="divide-y divide-slate-100">
-              <tr><td colspan="6" class="text-center py-4 text-slate-400">Belum ada riwayat transaksi.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 3: OPNAME FISIK -->
-      <section id="tab-opname" class="content-panel hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-center mb-4">
-            <div>
-              <h3 class="font-bold text-slate-800">Pengecekan Opname Fisik</h3>
-              <p class="text-xs text-slate-500">Pencocokan stok tercatat dengan kondisi riil di lapangan.</p>
-            </div>
-            <button onclick="tambahOpname()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
-              + Catat Hasil Cek Fisik
-            </button>
-          </div>
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                <th class="py-3 px-4">Tanggal Cek</th>
-                <th class="py-3 px-4">Nama Barang</th>
-                <th class="py-3 px-4 text-center">Stok Sistem</th>
-                <th class="py-3 px-4 text-center">Stok Fisik</th>
-                <th class="py-3 px-4 text-center">Selisih</th>
-                <th class="py-3 px-4">Kondisi</th>
-                <th class="py-3 px-4">Catatan</th>
-              </tr>
-            </thead>
-            <tbody id="tblOpname" class="divide-y divide-slate-100">
-              <tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 4: ARSIP BMN -->
-      <section id="tab-bmn" class="content-panel hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-center mb-4">
-            <div>
-              <h3 class="font-bold text-slate-800">Arsip Digital BMN</h3>
-              <p class="text-xs text-slate-500">Tautan berkas BAST, SK Penetapan, Sertifikat, dan DBR (Drive/OneDrive).</p>
-            </div>
-            <button onclick="tambahBMN()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
-              + Tambah Dokumen BMN
-            </button>
-          </div>
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                <th class="py-3 px-4">Kode BMN / NUP</th>
-                <th class="py-3 px-4">Nama Aset</th>
-                <th class="py-3 px-4">Kategori Berkas</th>
-                <th class="py-3 px-4">Nomor Dokumen</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tblBMN" class="divide-y divide-slate-100">
-              <tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada berkas BMN.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 5: PERMINTAAN BARANG -->
-      <section id="tab-permintaan" class="content-panel hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
-          <div>
-            <h4 class="font-bold text-sm text-slate-800">Template Resmi Formulir Permintaan Barang</h4>
-            <p class="text-xs text-slate-500">Unduh dokumen template pengajuan jika diperlukan secara offline.</p>
-          </div>
-          <div class="flex gap-2">
-            <a id="btnDownloadTemplate" href="#" target="_blank" class="bg-slate-800 text-white text-xs px-4 py-2 rounded-lg font-medium">Unduh Template</a>
-            <button onclick="updateTemplateLink()" class="operator-controls hidden bg-amber-600 text-white text-xs px-4 py-2 rounded-lg font-medium">Update Link</button>
-          </div>
-        </div>
-
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-1">Formulir Pengajuan Permintaan Barang</h3>
-          <p class="text-xs text-slate-500 mb-6">Isi kolom di bawah lalu tekan tombol Buat & Cetak Formulir.</p>
-          <form onsubmit="cetakForm(event)" class="space-y-4 text-xs">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex justify-between items-center mb-4">
               <div>
-                <label class="block font-medium mb-1">Nama Pegawai / Pemohon:</label>
-                <input type="text" id="reqNama" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
+                <h3 class="font-bold text-slate-800">Master Data Stok Barang</h3>
+                <p class="text-xs text-slate-500">Daftar barang dan sisa saldo fisik di gudang.</p>
               </div>
-              <div>
-                <label class="block font-medium mb-1">Seksi / Tim Kerja:</label>
-                <input type="text" id="reqSeksi" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
+              <div class="operator-controls hidden flex gap-2">
+                <button onclick="tambahMasterBarang()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Master Barang</button>
+                <button onclick="tambahMutasi()" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">🔄 Entri Mutasi / Kwitansi</button>
               </div>
             </div>
-            <div>
-              <label class="block font-medium mb-1">Rincian Barang yang Diminta:</label>
-              <textarea id="reqRincian" rows="3" placeholder="Contoh: Kertas HVS A4 - 2 Rim" required class="w-full border p-2 rounded outline-none focus:border-blue-500"></textarea>
-            </div>
-            <div>
-              <label class="block font-medium mb-1">Keperluan Penggunaan:</label>
-              <input type="text" id="reqKeperluan" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
-            </div>
-            <div class="flex justify-end">
-              <button type="submit" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold">🖨️ Buat & Cetak Formulir</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- TAB 6: MENU ADMIN -->
-      <section id="tab-admin" class="content-panel hidden space-y-6">
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex justify-between items-center mb-4">
-            <div>
-              <h3 class="font-bold text-slate-800">Manajemen Akun Sistem</h3>
-              <p class="text-xs text-slate-500">Kelola daftar akun operator dan viewer.</p>
-            </div>
-            <button onclick="tambahUser()" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Akun Baru</button>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                  <th class="py-3 px-4">Kode Barang</th>
+                  <th class="py-3 px-4">Nama Barang</th>
+                  <th class="py-3 px-4">Satuan</th>
+                  <th class="py-3 px-4 text-center">Stok Tersedia</th>
+                </tr>
+              </thead>
+              <tbody id="tblMasterBarang" class="divide-y divide-slate-100">
+                <tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data master barang.</td></tr>
+              </tbody>
+            </table>
           </div>
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b text-slate-600 uppercase">
-                <th class="py-3 px-4">Nama Lengkap</th>
-                <th class="py-3 px-4">Email</th>
-                <th class="py-3 px-4">Hak Akses</th>
-                <th class="py-3 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tblUsers" class="divide-y divide-slate-100">
-              <tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada data akun.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
 
-    </div>
-  </main>
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-1">Riwayat Transaksi & Kwitansi</h3>
+            <p class="text-xs text-slate-500 mb-4">Catatan mutasi masuk dan keluar.</p>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4">Barang</th>
+                  <th class="py-3 px-4 text-center">Volume</th>
+                  <th class="py-3 px-4">Keterangan / Kwitansi</th>
+                  <th class="py-3 px-4 text-right">Tautan Berkas</th>
+                </tr>
+              </thead>
+              <tbody id="tblMutasi" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="text-center py-4 text-slate-400">Belum ada riwayat transaksi.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: OPNAME FISIK -->
+        <section id="tab-opname" class="content-panel hidden space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800">Pengecekan Opname Fisik</h3>
+                <p class="text-xs text-slate-500">Pencocokan stok tercatat dengan kondisi riil di lapangan.</p>
+              </div>
+              <button onclick="tambahOpname()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + Catat Hasil Cek Fisik
+              </button>
+            </div>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                  <th class="py-3 px-4">Tanggal Cek</th>
+                  <th class="py-3 px-4">Nama Barang</th>
+                  <th class="py-3 px-4 text-center">Stok Sistem</th>
+                  <th class="py-3 px-4 text-center">Stok Fisik</th>
+                  <th class="py-3 px-4 text-center">Selisih</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4">Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="tblOpname" class="divide-y divide-slate-100">
+                <tr><td colspan="7" class="text-center py-4 text-slate-400">Belum ada data opname.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: ARSIP BMN -->
+        <section id="tab-bmn" class="content-panel hidden space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800">Arsip Digital BMN</h3>
+                <p class="text-xs text-slate-500">Tautan berkas BAST, SK Penetapan, Sertifikat, dan DBR (Drive/OneDrive).</p>
+              </div>
+              <button onclick="tambahBMN()" class="operator-controls hidden bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + Tambah Dokumen BMN
+              </button>
+            </div>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                  <th class="py-3 px-4">Kode BMN / NUP</th>
+                  <th class="py-3 px-4">Nama Aset</th>
+                  <th class="py-3 px-4">Kategori Berkas</th>
+                  <th class="py-3 px-4">Nomor Dokumen</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tblBMN" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada berkas BMN.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: PERMINTAAN BARANG -->
+        <section id="tab-permintaan" class="content-panel hidden space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
+            <div>
+              <h4 class="font-bold text-sm text-slate-800">Template Resmi Formulir Permintaan Barang</h4>
+              <p class="text-xs text-slate-500">Unduh dokumen template pengajuan jika diperlukan secara offline.</p>
+            </div>
+            <div class="flex gap-2">
+              <a id="btnDownloadTemplate" href="#" target="_blank" class="bg-slate-800 text-white text-xs px-4 py-2 rounded-lg font-medium">Unduh Template</a>
+              <button onclick="updateTemplateLink()" class="operator-controls hidden bg-amber-600 text-white text-xs px-4 py-2 rounded-lg font-medium">Update Link</button>
+            </div>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-1">Formulir Pengajuan Permintaan Barang</h3>
+            <p class="text-xs text-slate-500 mb-6">Isi kolom di bawah lalu tekan tombol Buat & Cetak Formulir.</p>
+            <form onsubmit="cetakForm(event)" class="space-y-4 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block font-medium mb-1">Nama Pegawai / Pemohon:</label>
+                  <input type="text" id="reqNama" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block font-medium mb-1">Seksi / Tim Kerja:</label>
+                  <input type="text" id="reqSeksi" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
+                </div>
+              </div>
+              <div>
+                <label class="block font-medium mb-1">Rincian Barang yang Diminta:</label>
+                <textarea id="reqRincian" rows="3" placeholder="Contoh: Kertas HVS A4 - 2 Rim" required class="w-full border p-2 rounded outline-none focus:border-blue-500"></textarea>
+              </div>
+              <div>
+                <label class="block font-medium mb-1">Keperluan Penggunaan:</label>
+                <input type="text" id="reqKeperluan" required class="w-full border p-2 rounded outline-none focus:border-blue-500">
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold">🖨️ Buat & Cetak Formulir</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 6: MENU ADMIN (MANAJEMEN AKUN) -->
+        <section id="tab-admin" class="content-panel hidden space-y-6">
+          <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <h3 class="font-bold text-slate-800">Manajemen Akun Sistem</h3>
+                <p class="text-xs text-slate-500">Admin dapat menambahkan akun untuk Operator atau Viewer.</p>
+              </div>
+              <button onclick="tambahUser()" class="bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Akun Baru</button>
+            </div>
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b text-slate-600 uppercase">
+                  <th class="py-3 px-4">Nama Lengkap</th>
+                  <th class="py-3 px-4">Email</th>
+                  <th class="py-3 px-4">Password</th>
+                  <th class="py-3 px-4">Hak Akses</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tblUsers" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="text-center py-4 text-slate-400">Belum ada data akun.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
 
   <!-- Format Cetak PDF -->
   <div id="printableArea" class="hidden p-8 font-sans text-black">
@@ -307,19 +339,86 @@
   </div>
 
   <script>
-    // 1. Inisialisasi Supabase
-    let supabaseClient = null;
-    try {
-      const SUPABASE_URL = "https://ijwlilcgewgsidejlpuk.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
-      if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_URL = "https://ijwlilcgewgsidejlpuk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let loggedInUser = null;
+
+    // 1. Logika Login
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+
+      errEl.classList.add('hidden');
+      btn.innerText = "Memverifikasi...";
+      btn.disabled = true;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('app_users')
+          .select('*')
+          .eq('email', email)
+          .eq('password', password)
+          .single();
+
+        if (error || !data) {
+          errEl.innerText = "Email atau password salah!";
+          errEl.classList.remove('hidden');
+          btn.innerText = "Masuk ke Portal";
+          btn.disabled = false;
+          return;
+        }
+
+        // Login Berhasil
+        loggedInUser = data;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+
+        document.getElementById('userDisplayName').innerText = data.nama_lengkap;
+        document.getElementById('userDisplayRole').innerText = `Role: ${data.role}`;
+
+        applyPermissions(data.role);
+        loadData();
+      } catch (err) {
+        errEl.innerText = "Terjadi kesalahan koneksi!";
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.innerText = "Masuk ke Portal";
+        btn.disabled = false;
       }
-    } catch (e) {
-      console.warn("Database offline / inisialisasi:", e);
     }
 
-    let activeRole = 'user';
+    function handleLogout() {
+      loggedInUser = null;
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function applyPermissions(role) {
+      const isElevated = role === 'operator' || role === 'admin';
+      const isAdmin = role === 'admin';
+
+      document.querySelectorAll('.operator-controls').forEach(el => {
+        if (isElevated) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      const navAdmin = document.getElementById('navAdminBtn');
+      if (isAdmin) navAdmin.classList.remove('hidden');
+      else navAdmin.classList.add('hidden');
+
+      const badge = document.getElementById('roleBadge');
+      badge.innerText = `Mode: ${role.toUpperCase()}`;
+      if (isAdmin) badge.className = "px-3 py-1 bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold rounded-full uppercase";
+      else if (role === 'operator') badge.className = "px-3 py-1 bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold rounded-full uppercase";
+      else badge.className = "px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full uppercase";
+    }
 
     // 2. Fungsi Navigasi Tab
     function switchTab(tabId, element) {
@@ -356,32 +455,8 @@
       document.getElementById('headerTitle').innerText = headers[tabId] || 'Portal Sistem';
     }
 
-    // 3. Fungsi Ubah Hak Akses (Role)
-    function changeRole(role) {
-      activeRole = role;
-      const isElevated = role === 'operator' || role === 'admin';
-      const isAdmin = role === 'admin';
-
-      document.querySelectorAll('.operator-controls').forEach(el => {
-        if (isElevated) el.classList.remove('hidden');
-        else el.classList.add('hidden');
-      });
-
-      const navAdmin = document.getElementById('navAdminBtn');
-      if (isAdmin) navAdmin.classList.remove('hidden');
-      else navAdmin.classList.add('hidden');
-
-      const badge = document.getElementById('roleBadge');
-      badge.innerText = `Mode: ${role.toUpperCase()}`;
-      if (isAdmin) badge.className = "px-3 py-1 bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold rounded-full uppercase";
-      else if (role === 'operator') badge.className = "px-3 py-1 bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold rounded-full uppercase";
-      else badge.className = "px-3 py-1 bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full uppercase";
-    }
-
-    // 4. Muat Data Supabase
+    // 3. Muat Data
     async function loadData() {
-      if (!supabaseClient) return;
-
       try {
         const { data: barang } = await supabaseClient.from('master_barang').select('*').order('nama_barang');
         if (barang && barang.length > 0) {
@@ -446,18 +521,22 @@
           `).join('');
         }
 
-        const { data: users } = await supabaseClient.from('app_users').select('*').order('nama_lengkap');
-        if (users && users.length > 0) {
-          document.getElementById('tblUsers').innerHTML = users.map(u => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-4 font-bold">${u.nama_lengkap}</td>
-              <td class="py-2.5 px-4">${u.email}</td>
-              <td class="py-2.5 px-4 uppercase font-bold text-xs">${u.role}</td>
-              <td class="py-2.5 px-4 text-right">
-                <button onclick="hapusAkun(${u.id})" class="text-red-600 font-bold hover:underline">Hapus</button>
-              </td>
-            </tr>
-          `).join('');
+        // Data Akun (Hanya diambil jika Admin)
+        if (loggedInUser && loggedInUser.role === 'admin') {
+          const { data: users } = await supabaseClient.from('app_users').select('*').order('nama_lengkap');
+          if (users && users.length > 0) {
+            document.getElementById('tblUsers').innerHTML = users.map(u => `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 font-bold">${u.nama_lengkap}</td>
+                <td class="py-2.5 px-4">${u.email}</td>
+                <td class="py-2.5 px-4 font-mono text-slate-500">${u.password || '••••••'}</td>
+                <td class="py-2.5 px-4 uppercase font-bold text-xs">${u.role}</td>
+                <td class="py-2.5 px-4 text-right">
+                  <button onclick="hapusAkun(${u.id})" class="text-red-600 font-bold hover:underline">Hapus</button>
+                </td>
+              </tr>
+            `).join('');
+          }
         }
 
         const { data: tmpl } = await supabaseClient.from('template_form').select('*').single();
@@ -469,14 +548,39 @@
       }
     }
 
-    // 5. Aksi Penambahan Data
+    // 4. Aksi Admin & Operator
+    async function tambahUser() {
+      const nama = prompt("Nama Lengkap Pegawai:");
+      if (!nama) return;
+      const email = prompt("Email Pegawai:");
+      if (!email) return;
+      const password = prompt("Password untuk Akun Ini:", "123456");
+      if (!password) return;
+      const role = prompt("Hak Akses (admin / operator / user):", "user").toLowerCase();
+
+      if (['admin', 'operator', 'user'].includes(role)) {
+        await supabaseClient.from('app_users').insert([{ nama_lengkap: nama, email: email, password: password, role: role }]);
+        alert("Akun berhasil didaftarkan! Pegawai sekarang bisa login.");
+        loadData();
+      } else {
+        alert("Role tidak valid!");
+      }
+    }
+
+    async function hapusAkun(id) {
+      if (confirm("Hapus akun ini?")) {
+        await supabaseClient.from('app_users').delete().eq('id', id);
+        loadData();
+      }
+    }
+
     async function tambahMasterBarang() {
       const kode = prompt("Kode Barang:");
       if (!kode) return;
       const nama = prompt("Nama Barang:");
       const satuan = prompt("Satuan (Rim/Pcs/Box):", "Pcs");
       const stok = parseInt(prompt("Stok Awal:", "0")) || 0;
-      if (nama && satuan && supabaseClient) {
+      if (nama && satuan) {
         await supabaseClient.from('master_barang').insert([{ kode_barang: kode, nama_barang: nama, satuan: satuan, stok_tersedia: stok }]);
         alert("Master barang berhasil disimpan!");
         loadData();
@@ -511,7 +615,7 @@
 
       const updatedStok = jenis === 'masuk' ? b.stok_tersedia + vol : b.stok_tersedia - vol;
       await supabaseClient.from('master_barang').update({ stok_tersedia: updatedStok }).eq('id', b.id);
-      alert("Mutasi dicatat dan stok berhasil disesuaikan!");
+      alert("Mutasi dicatat!");
       loadData();
     }
 
@@ -547,7 +651,7 @@
       const no = prompt("Nomor Dokumen:");
       const url = prompt("Link File Berkas (Drive/OneDrive):");
 
-      if (url && supabaseClient) {
+      if (url) {
         await supabaseClient.from('arsip_bmn').insert([{
           nama_aset: nama,
           kode_bmn: kode,
@@ -561,29 +665,9 @@
       }
     }
 
-    async function tambahUser() {
-      const nama = prompt("Nama Lengkap Pegawai:");
-      if (!nama) return;
-      const email = prompt("Email:");
-      const role = prompt("Hak Akses (admin / operator / user):", "operator").toLowerCase();
-
-      if (['admin', 'operator', 'user'].includes(role) && supabaseClient) {
-        await supabaseClient.from('app_users').insert([{ nama_lengkap: nama, email: email, role: role }]);
-        alert("Akun berhasil didaftarkan!");
-        loadData();
-      }
-    }
-
-    async function hapusAkun(id) {
-      if (confirm("Hapus akun ini?") && supabaseClient) {
-        await supabaseClient.from('app_users').delete().eq('id', id);
-        loadData();
-      }
-    }
-
     async function updateTemplateLink() {
       const url = prompt("Masukkan Link Baru (Drive/OneDrive):");
-      if (url && supabaseClient) {
+      if (url) {
         await supabaseClient.from('template_form').upsert({ id: 1, nama_template: 'Template Form Permintaan', file_url_template: url });
         alert("Link template diperbarui!");
         loadData();
@@ -601,10 +685,6 @@
       document.getElementById('printTanggal').innerText = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
       window.print();
     }
-
-    // Jalankan awal
-    changeRole('user');
-    loadData();
   </script>
 </body>
 </html>
