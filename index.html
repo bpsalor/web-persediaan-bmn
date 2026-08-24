@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Informasi Persediaan & BMN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <!-- Navbar -->
+  <nav class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold">SIM-BMN & Persediaan</h1>
+        <p class="text-xs text-blue-200">BPS Kabupaten Alor</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-xs text-blue-200">Mode Tampilan:</label>
+        <select id="roleSelector" class="bg-blue-800 text-white text-xs px-3 py-1.5 rounded border border-blue-700 outline-none" onchange="switchRole(this.value)">
+          <option value="user">Pengguna (User)</option>
+          <option value="operator">Operator</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto p-6 space-y-8">
+
+    <!-- Modul Permintaan Form -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex justify-between items-center border-b pb-4 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Form Permintaan Persediaan</h2>
+          <p class="text-xs text-slate-500">Unduh template dokumen permohonan atau isi permohonan langsung.</p>
+        </div>
+        <div id="operatorTemplateSection" class="hidden">
+          <button onclick="updateTemplateLink()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs px-3 py-1.5 rounded font-medium">
+            ✏️ Update Link Template
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+        <span class="text-2xl">📄</span>
+        <div class="flex-1">
+          <h4 class="text-sm font-semibold text-slate-800" id="templateName">Template Form Permintaan Barang (Word/Excel)</h4>
+          <p class="text-xs text-slate-500">Format resmi untuk pengajuan ATK dan Bahan Persediaan.</p>
+        </div>
+        <a id="btnDownloadTemplate" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2 rounded-lg font-semibold">
+          Unduh Template
+        </a>
+      </div>
+    </section>
+
+    <!-- Modul Arsip Dokumen BMN -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex justify-between items-center border-b pb-4 mb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">Arsip Digital BMN (BAST, SK, DBR)</h2>
+          <p class="text-xs text-slate-500">Daftar arsip tersimpan di Drive / OneDrive resmi.</p>
+        </div>
+        <button id="btnAddBMN" onclick="openModalBMN()" class="hidden bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">
+          + Tambah Dokumen
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+              <th class="py-3 px-4">Nama Aset</th>
+              <th class="py-3 px-4">Kategori</th>
+              <th class="py-3 px-4">Nomor Dokumen</th>
+              <th class="py-3 px-4 text-right">Tautan Berkas</th>
+            </tr>
+          </thead>
+          <tbody id="bmnTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="4" class="text-center py-6 text-slate-400">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Script Supabase & Interaktivitas -->
+  <script>
+    // MASUKKAN KREDENSIAL SUPABASE ANDA DI SINI
+    const SUPABASE_URL = "https://ijwlilcgewgsidejlpuk.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentRole = 'user';
+
+    function switchRole(role) {
+      currentRole = role;
+      document.getElementById('btnAddBMN').classList.toggle('hidden', role === 'user');
+      document.getElementById('operatorTemplateSection').classList.toggle('hidden', role === 'user');
+    }
+
+    async function loadData() {
+      // 1. Muat Template
+      const { data: template } = await supabase.from('template_form').select('*').single();
+      if (template && template.file_url_template) {
+        document.getElementById('btnDownloadTemplate').href = template.file_url_template;
+      }
+
+      // 2. Muat Dokumen BMN
+      const { data: bmnList, error } = await supabase.from('arsip_bmn').select('*').order('created_at', { ascending: false });
+      const tbody = document.getElementById('bmnTableBody');
+      if (bmnList && bmnList.length > 0) {
+        tbody.innerHTML = bmnList.map(item => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4 font-medium text-slate-800">${item.nama_aset}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs bg-slate-100 border text-slate-600">${item.kategori_dokumen}</span></td>
+            <td class="py-3 px-4 text-slate-600">${item.nomor_dokumen || '-'}</td>
+            <td class="py-3 px-4 text-right">
+              <a href="${item.file_url_dokumen}" target="_blank" rel="noreferrer" class="inline-block bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-3 py-1 rounded text-xs font-semibold">
+                Lihat / Unduh Dokumen
+              </a>
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">Belum ada dokumen BMN tersimpan.</td></tr>';
+      }
+    }
+
+    async function updateTemplateLink() {
+      const url = prompt("Masukkan Link Google Drive / OneDrive untuk Template Form:");
+      if (url) {
+        await supabase.from('template_form').upsert({ id: 1, nama_template: 'Template Form Permintaan Persediaan', file_url_template: url });
+        alert("Link template berhasil diperbarui!");
+        loadData();
+      }
+    }
+
+    async function openModalBMN() {
+      const nama = prompt("Nama Aset:");
+      if (!nama) return;
+      const kategori = prompt("Kategori Dokumen (BAST / SK / Sertifikat / DBR / Lainnya):", "BAST");
+      const noDok = prompt("Nomor Dokumen:");
+      const url = prompt("Link Google Drive / OneDrive Berkas:");
+      if (url) {
+        await supabase.from('arsip_bmn').insert([{ nama_aset: nama, kategori_dokumen: kategori, nomor_dokumen: noDok, file_url_dokumen: url }]);
+        alert("Dokumen BMN berhasil ditambahkan!");
+        loadData();
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
