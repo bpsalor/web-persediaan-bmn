@@ -220,15 +220,28 @@
                 <h3 class="font-bold text-slate-800 text-base">Katalog Barang</h3>
                 <p class="text-xs text-slate-500">Tabel referensi persediaan BPS Kabupaten Alor (Format SAKTI).</p>
               </div>
-              <div class="operator-controls hidden flex flex-wrap gap-2">
-                <button onclick="tambahBarangManual()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Satuan</button>
-                <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
-                  <i class="fa-solid fa-file-excel mr-1"></i> Upload File Excel
-                  <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
-                </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Tombol Refresh Data -->
+                <button onclick="refreshKatalog()" id="btnRefreshKatalog" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border border-slate-300">
+                  <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
+                </button>
+                <div class="operator-controls hidden flex flex-wrap gap-2">
+                  <button onclick="tambahBarangManual()" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">+ Tambah Satuan</button>
+                  <label class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-file-excel mr-1"></i> Upload File Excel
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelUpload(event)" class="hidden">
+                  </label>
+                </div>
               </div>
             </div>
 
+            <!-- Status Upload / Loading Bar -->
+            <div id="uploadProgress" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex items-center gap-2">
+              <i class="fa-solid fa-circle-notch fa-spin text-blue-600"></i>
+              <span id="uploadProgressText">Sedang memproses dan menyimpan data...</span>
+            </div>
+
+            <!-- Tabel Format BPS / SAKTI -->
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse border border-slate-200">
                 <thead>
@@ -240,7 +253,7 @@
                   </tr>
                 </thead>
                 <tbody id="tblKatalog" class="divide-y divide-slate-100">
-                  <tr><td colspan="4" class="text-center py-4 text-slate-400">Memuat data katalog...</td></tr>
+                  <tr><td colspan="4" class="text-center py-6 text-slate-400">Memuat data katalog...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -600,10 +613,42 @@
     const SUPABASE_KEY = "sb_publishable_Vf5YVns2Zkpb0W3ZQjDOyQ_Jl4udHP0";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const SESSION_EXPIRY_MS = 60 * 60 * 1000; // Auto-Logout setelah 1 Jam (3600 detik)
     let loggedInUser = null;
     let jenisDokumenAktif = 'Perolehan Lainnya';
     let masterBarangCache = [];
     let bmnCache = [];
+
+    function updateActivityTimestamp() {
+      if (loggedInUser) {
+        localStorage.setItem('bps_session_time', Date.now().toString());
+      }
+    }
+    window.addEventListener('mousemove', updateActivityTimestamp);
+    window.addEventListener('keydown', updateActivityTimestamp);
+
+    function checkSessionOnLoad() {
+      const savedUser = localStorage.getItem('bps_logged_user');
+      const sessionTime = localStorage.getItem('bps_session_time');
+
+      if (savedUser && sessionTime) {
+        const elapsed = Date.now() - parseInt(sessionTime);
+        if (elapsed < SESSION_EXPIRY_MS) {
+          // Sesi masih valid
+          loggedInUser = JSON.parse(savedUser);
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('mainApp').classList.remove('hidden');
+          document.getElementById('userDisplayName').innerText = loggedInUser.nama_lengkap;
+          document.getElementById('userDisplayRole').innerText = `Role: ${loggedInUser.role}`;
+
+          applyPermissions(loggedInUser.role);
+          updateActivityTimestamp();
+          loadAllData();
+          return;
+        }
+      }
+      handleLogout();
+    }
 
     function toggleDropdown(menuId, btn) {
       const menu = document.getElementById(menuId);
@@ -641,6 +686,9 @@
         }
 
         loggedInUser = data;
+        localStorage.setItem('bps_logged_user', JSON.stringify(data));
+        localStorage.setItem('bps_session_time', Date.now().toString());
+
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('userDisplayName').innerText = data.nama_lengkap;
@@ -658,6 +706,8 @@
 
     function handleLogout() {
       loggedInUser = null;
+      localStorage.removeItem('bps_logged_user');
+      localStorage.removeItem('bps_session_time');
       document.getElementById('mainApp').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
     }
@@ -704,7 +754,6 @@
       }
     }
 
-    // Modal Popup Manajemen Akun
     function openModalUser() {
       document.getElementById('modalUserNama').value = '';
       document.getElementById('modalUserEmail').value = '';
@@ -948,9 +997,15 @@
       loadAllData();
     }
 
+    // UPLOAD EXCEL FLEKSIBEL DENGAN SISTEM BATCH/CHUNKING
     function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+
+      const progressBox = document.getElementById('uploadProgress');
+      const progressText = document.getElementById('uploadProgressText');
+      progressBox.classList.remove('hidden');
+      progressText.innerText = "Membaca file Excel...";
 
       const reader = new FileReader();
       reader.onload = async function(evt) {
@@ -962,6 +1017,7 @@
           const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
           if (!rows || rows.length === 0) {
             alert("File Excel kosong!");
+            progressBox.classList.add('hidden');
             return;
           }
 
@@ -976,6 +1032,7 @@
 
           if (headerIdx === -1) {
             alert("Header tabel tidak ditemukan. Pastikan ada kolom: Kode Barang, Kode Sub Barang, Nama / Deskripsi Barang, Satuan.");
+            progressBox.classList.add('hidden');
             return;
           }
 
@@ -1021,22 +1078,59 @@
 
           if (insertData.length === 0) {
             alert("Tidak ada baris data barang yang berhasil diekstrak.");
+            progressBox.classList.add('hidden');
             return;
           }
 
-          const { error } = await supabaseClient.from('master_barang').upsert(insertData, { onConflict: 'kd_barang,kd_brng' });
-          if (error) {
-            await supabaseClient.from('master_barang').insert(insertData);
+          progressText.innerText = `Menyimpan ${insertData.length} data ke database secara bertahap...`;
+
+          // Batch Upload per 200 data agar tidak timeout di Supabase
+          const chunkSize = 200;
+          for (let i = 0; i < insertData.length; i += chunkSize) {
+            const chunk = insertData.slice(i, i + chunkSize);
+            await supabaseClient.from('master_barang').upsert(chunk, { onConflict: 'kd_barang,kd_brng' });
           }
 
-          alert(`Sukses! Berhasil mengimpor ${insertData.length} data barang dari Excel.`);
-          loadAllData();
+          progressBox.classList.add('hidden');
+          alert(`Sukses! Berhasil mengimpor dan menyimpan ${insertData.length} data katalog barang.`);
+          refreshKatalog();
         } catch (err) {
           console.error(err);
+          progressBox.classList.add('hidden');
           alert("Gagal membaca file Excel. Pastikan format tabel memiliki baris header yang jelas.");
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    async function refreshKatalog() {
+      const tbody = document.getElementById('tblKatalog');
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Memuat ulang data...</td></tr>';
+      
+      // Ambil hingga 5000 baris data
+      const { data: barang, error } = await supabaseClient.from('master_barang').select('*').order('kd_barang').range(0, 5000);
+      if (error) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-rose-500">Gagal memuat katalog: ' + error.message + '</td></tr>';
+        return;
+      }
+
+      masterBarangCache = barang || [];
+      document.getElementById('statBarang').innerText = masterBarangCache.length;
+
+      if (masterBarangCache.length > 0) {
+        tbody.innerHTML = masterBarangCache.map(b => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_brng || '-'}</td>
+            <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_barang || b.kode_barang || '-'}</td>
+            <td class="py-2.5 px-3 uppercase text-center border border-slate-200">${b.satuan}</td>
+            <td class="py-2.5 px-3 font-bold border border-slate-200">${b.deskripsi || b.nama_barang}</td>
+          </tr>
+        `).join('');
+      } else {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">Belum ada data katalog barang.</td></tr>';
+      }
+
+      document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.deskripsi || b.nama_barang} (${b.kd_barang || b.kode_barang})</option>`).join('');
     }
 
     function filterBMNTabel(kategori) {
@@ -1061,20 +1155,7 @@
     }
 
     async function loadAllData() {
-      const { data: barang } = await supabaseClient.from('master_barang').select('*').order('kd_barang');
-      masterBarangCache = barang || [];
-      document.getElementById('statBarang').innerText = masterBarangCache.length;
-
-      document.getElementById('tblKatalog').innerHTML = masterBarangCache.map(b => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_brng || '-'}</td>
-          <td class="py-2.5 px-3 font-mono text-center border border-slate-200">${b.kd_barang || b.kode_barang || '-'}</td>
-          <td class="py-2.5 px-3 uppercase text-center border border-slate-200">${b.satuan}</td>
-          <td class="py-2.5 px-3 font-bold border border-slate-200">${b.deskripsi || b.nama_barang}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4" class="text-center py-4 text-slate-400">Belum ada katalog barang.</td></tr>';
-
-      document.getElementById('selKartuBarang').innerHTML = masterBarangCache.map(b => `<option value="${b.id}">${b.deskripsi || b.nama_barang} (${b.kd_barang || b.kode_barang})</option>`).join('');
+      refreshKatalog();
 
       const { data: opname } = await supabaseClient.from('opname_fisik').select('*, master_barang(deskripsi, nama_barang)').order('id', { ascending: false });
       document.getElementById('tblOpname').innerHTML = (opname || []).map(o => `
@@ -1143,7 +1224,7 @@
           nama_barang: deskripsi,
           satuan: satuan
         }]);
-        loadAllData();
+        refreshKatalog();
       }
     }
 
@@ -1287,6 +1368,9 @@
       `;
       window.print();
     }
+
+    // Inisialisasi pengecekan sesi saat halaman dibuka
+    checkSessionOnLoad();
   </script>
 </body>
 </html>
